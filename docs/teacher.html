@@ -299,6 +299,7 @@ nav.tabs button{position:relative}.nbad{display:none;font-style:normal;backgroun
 .rn{display:inline-block;min-width:26px;color:#5A6178;font-weight:800}
 .fb-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #E1E4EE;border-radius:12px;padding:8px 12px}.fb-sa{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;cursor:pointer}.fb-sa input,.fb-ck{width:18px;height:18px;flex:0 0 auto;cursor:pointer}#fbN{flex:1}.fb-c.sel{outline:2px solid #B42318;outline-offset:-2px}.fb-dl{margin-left:auto;color:#B42318}
 .tf-it{border-top:1px solid #EEF0F6;padding:10px 0;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
+.wk-svg{width:100%;height:auto;display:block}.wk-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:#5A6178}.wk-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.wk-lg b{color:#1A1F36}.wk-menu{position:absolute;right:0;top:40px;z-index:20;background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(20,30,80,.2);padding:10px;width:290px;display:flex;flex-direction:column;gap:6px}.wk-mi{display:flex;align-items:center;gap:6px;font-size:13.5px}.wk-mi span{flex:1}.wk-mi button{border:1px solid #C9D6F5;background:#fff;color:#2747B8;border-radius:8px;height:32px;padding:0 10px;font-weight:700;cursor:pointer}
 .ac-it{border-top:1px solid #EEF0F6;padding:10px 0;display:flex;flex-direction:column;gap:6px}.ac-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.ac-ph img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#E9ECF6;cursor:zoom-in}
 .rc-t td:first-child{font-weight:600;font-size:13px;text-align:left}.rc-t th{font-size:12px;text-align:center;white-space:nowrap}.rc-t td{text-align:center;padding:4px 2px}.rc-c{width:36px;height:30px;border-radius:9px;border:1.5px solid #D5DAE8;background:#fff;font-weight:900;font-size:16px;color:#fff;cursor:pointer}.rc-c.on{background:#2747B8;border-color:#2747B8}
 .ab-tel{font-size:12.5px;font-weight:700;color:#2747B8;text-decoration:none;white-space:nowrap;background:#EEF3FF;border-radius:99px;padding:3px 8px}.ab-t th{font-size:12px;white-space:nowrap}.vt-sum td{font-weight:800;color:#4A5170;border-top:2px solid #E6E9F2}
@@ -559,6 +560,57 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
   function hmin(t) { var a = t.split(':'); return +a[0] * 60 + +a[1]; }
   function roomTxt(r) { return r ? (/^\d/.test(r) ? r + ' тоот' : r) : '—'; }
   function clsByLabel(l) { var n = String(l || '').toLowerCase().replace(/\s/g, ''); return classes.filter(function (c) { return String(c.name).toLowerCase().replace(/\s/g, '') === n; })[0]; }
+  // ---------- Багшийн ажлын тайлан (ажлын 5 өдөр) ----------
+  var WKC = [['att', 'Ирц бүртгэсэн', '#3B5BDB'], ['rev', 'Шалгасан зураг', '#1C9A6C'], ['opened', 'Нээсэн сэдэв', '#F08A24'], ['exams', 'Шалгалт', '#8E44AD'], ['fb', 'Санал хариулсан', '#12A3B0'], ['beh', 'Сахилгын тэмдэглэл', '#D9480F'], ['hr', 'Даасан ангийн ажил', '#C2255C'], ['mat', 'Материал', '#7A8699']];
+  var wkOff = 0;
+  function wkIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function wkMon(off) { var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 7 * off); return d; }
+  function wkRepLoad() {
+    var box = q('#wkRep'); if (!box) return;
+    var m = wkMon(wkOff), f = new Date(m); f.setDate(f.getDate() + 4); var from = wkIso(m), to = wkIso(f);
+    box.innerHTML = '<div class="row between"><h2>📊 Миний ажил · ажлын 5 өдөр</h2><div class="row" style="gap:6px;position:relative"><button type="button" class="lnk" id="wkPrev" aria-label="Өмнөх 7 хоног">‹</button><span class="muted" style="font-size:13px">' + (m.getMonth() + 1) + '/' + m.getDate() + ' – ' + (f.getMonth() + 1) + '/' + f.getDate() + '</span><button type="button" class="lnk" id="wkNext" aria-label="Дараагийн 7 хоног"' + (wkOff >= 0 ? ' disabled style="opacity:.3"' : '') + '>›</button><button type="button" class="btn ghost" id="wkDl" style="height:34px;padding:0 12px;font-size:13px">⬇ Тайлан</button><div class="wk-menu" id="wkMenu" hidden></div></div></div><div id="wkCh" class="muted">Ачаалж байна…</div>';
+    q('#wkPrev').onclick = function () { wkOff--; wkRepLoad(); }; q('#wkNext').onclick = function () { if (wkOff < 0) { wkOff++; wkRepLoad(); } };
+    q('#wkDl').onclick = function (e) { e.stopPropagation(); var mn = q('#wkMenu'); mn.hidden = !mn.hidden; };
+    var now = new Date(), yS = new Date(now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1, 8, 1), mS = new Date(now.getFullYear(), now.getMonth(), 1), qS = new Date(now.getFullYear(), now.getMonth() - 2, 1), w0 = wkMon(0), w4 = new Date(w0); w4.setDate(w4.getDate() + 4);
+    var P = [['Энэ 7 хоног (Да–Ба)', wkIso(w0), wkIso(w4)], ['Энэ сар', wkIso(mS), wkIso(now)], ['Сүүлийн 3 сар (улирал)', wkIso(qS), wkIso(now)], ['Хичээлийн жил', wkIso(yS), wkIso(now)]];
+    q('#wkMenu').innerHTML = '<b style="font-size:13px">Нэгтгэж татах</b>' + P.map(function (p, i) { return '<div class="wk-mi"><span>' + p[0] + '</span><button type="button" data-wkx="' + i + '">Excel</button><button type="button" data-wkp="' + i + '">🖨</button></div>'; }).join('');
+    q('#wkMenu').onclick = function (e) { e.stopPropagation(); };
+    document.addEventListener('click', function cl() { var mn = q('#wkMenu'); if (mn) mn.hidden = true; document.removeEventListener('click', cl); });
+    q('#wkMenu').querySelectorAll('[data-wkx],[data-wkp]').forEach(function (b) { b.onclick = function () { var p = P[+(b.dataset.wkx || b.dataset.wkp)]; b.disabled = true; wkExport(p[0], p[1], p[2], !!b.dataset.wkp, function () { b.disabled = false; }); }; });
+    sb.rpc('teacher_work', { p_from: from, p_to: to }).then(function (r) {
+      var c = q('#wkCh'); if (!c) return; if (r.error) { c.textContent = 'Ачаалж чадсангүй'; return; }
+      var D = (r.data || []).filter(function (x) { var w = new Date(x.d + 'T00:00:00').getDay(); return w >= 1 && w <= 5; }), tot = {}, max = 1;
+      WKC.forEach(function (k) { tot[k[0]] = 0; }); D.forEach(function (x) { var s = 0; WKC.forEach(function (k) { tot[k[0]] += x[k[0]]; s += x[k[0]]; }); x._s = s; if (s > max) max = s; });
+      var W = 600, H = 210, top = 24, bot = 30, bw = 60, gap = (W - 40 - 5 * bw) / 5, sc = (H - top - bot) / max, td = wkIso(new Date()), DN = ['Да', 'Мя', 'Лх', 'Пү', 'Ба'];
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="wk-svg" role="img" aria-label="Ажлын 5 өдрийн ажлын график">' + [0, 0.5, 1].map(function (t) { var y = H - bot - (H - top - bot) * t; return '<line x1="34" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#EEF0F6"/><text x="28" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#8A93B0">' + Math.round(max * t) + '</text>'; }).join('') +
+        D.map(function (x, i) { var X = 40 + gap / 2 + i * (bw + gap), y = H - bot, seg = ''; WKC.forEach(function (k) { var v = x[k[0]]; if (!v) return; var h = v * sc; y -= h; seg += '<rect x="' + X + '" y="' + y + '" width="' + bw + '" height="' + Math.max(h, 1) + '" fill="' + k[2] + '"><title>' + k[1] + ': ' + v + '</title></rect>'; });
+          return seg + '<text x="' + (X + bw / 2) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#1A1F36">' + (x._s || '') + '</text><text x="' + (X + bw / 2) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" fill="' + (x.d === td ? '#2747B8' : '#5A6178') + '" font-weight="' + (x.d === td ? 800 : 500) + '">' + DN[i] + ' ' + x.d.slice(8).replace(/^0/, '') + (x.lessons ? ' · ' + x.lessons + 'ц' : '') + '</text>'; }).join('') + '</svg>';
+      c.className = ''; c.innerHTML = svg + '<div class="wk-lg">' + WKC.map(function (k) { return '<span><i style="background:' + k[2] + '"></i>' + k[1] + ' <b>' + tot[k[0]] + '</b></span>'; }).join('') + '</div><div class="muted" style="font-size:12px">«ц» = хуваарьт хичээлийн цаг. Баганын дээр тухайн өдрийн нийт ажил.</div>';
+    });
+  }
+  function wkExport(title, from, to, print, done) {
+    sb.rpc('teacher_work', { p_from: from, p_to: to }).then(function (r) {
+      done(); if (fail(r)) return;
+      var D = (r.data || []).filter(function (x) { var w = new Date(x.d + 'T00:00:00').getDay(); return w >= 1 && w <= 5; }), DN = ['', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан'];
+      var cols = [['lessons', 'Хуваарьт цаг']].concat(WKC.map(function (k) { return [k[0], k[1]]; })), rows = [], wk = null, sub = null, all = {};
+      cols.forEach(function (c) { all[c[0]] = 0; });
+      var flush = function () { if (sub) rows.push({ t: 'w', lab: '7 хоногийн дүн (' + sub.f.slice(5) + ' – ' + sub.l.slice(5) + ')', v: sub.v }); };
+      D.forEach(function (x) { var m = wkIso(wkMonOf(x.d)); if (m !== wk) { flush(); wk = m; sub = { f: x.d, l: x.d, v: {} }; cols.forEach(function (c) { sub.v[c[0]] = 0; }); } sub.l = x.d; cols.forEach(function (c) { sub.v[c[0]] += x[c[0]]; all[c[0]] += x[c[0]]; }); rows.push({ t: 'd', lab: x.d + ' ' + DN[new Date(x.d + 'T00:00:00').getDay()], v: x }); });
+      flush(); rows.push({ t: 't', lab: 'НИЙТ (' + from + ' – ' + to + ')', v: all });
+      var name = 'Ажлын_тайлан_' + (T.name || '').replace(/[^\wА-Яа-яӨөҮүЁё.-]/g, '') + '_' + from + '_' + to;
+      if (!print) {
+        var q2 = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+        var csv = [['Багшийн ажлын тайлан · ' + (T.name || '') + ' · ' + title + ' · ' + from + ' – ' + to], ['Огноо'].concat(cols.map(function (c) { return c[1]; }))].concat(rows.map(function (r) { return [r.lab].concat(cols.map(function (c) { return r.v[c[0]] || 0; })); })).map(function (r) { return r.map(q2).join(','); }).join('\r\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇ Тайлан татагдлаа'); return;
+      }
+      var w = window.open('', '_blank'); if (!w) { toast('Цонх нээгдсэнгүй · popup зөвшөөрнө үү'); return; }
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(name) + '</title><style>body{font-family:Arial,sans-serif;margin:22px;color:#1A1F36}h1{font-size:18px;margin:0 0 4px}.m{color:#5A6178;font-size:13px;margin-bottom:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:4px 6px;font-size:12px;text-align:center}td:first-child{text-align:left}tr.w td{background:#EEF1FA;font-weight:700}tr.t td{background:#1E2A5A;color:#fff;font-weight:700}</style></head><body>' +
+        '<h1>Багшийн ажлын тайлан · ' + esc(title) + '</h1><div class="m">' + esc(T.name || '') + (T.subject ? ' · ' + esc(T.subject) : '') + ' · ' + from + ' – ' + to + ' · ажлын өдрүүд (Даваа–Баасан)</div>' +
+        '<table><thead><tr><th>Огноо</th>' + cols.map(function (c) { return '<th>' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr class="' + r.t + '"><td>' + esc(r.lab) + '</td>' + cols.map(function (c) { return '<td>' + (r.v[c[0]] || '') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+        '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>'); w.document.close();
+    });
+  }
+  function wkMonOf(ds) { var d = new Date(ds + 'T00:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
   function showHome() {
     if (!document.getElementById('app').dataset.homeKeep) app.innerHTML = '<div class="muted">Ачаалж байна…</div>';
     var now = new Date(), wd = now.getDay(), today = wd >= 1 && wd <= 5 ? wd : 0, nm = now.getHours() * 60 + now.getMinutes();
@@ -653,6 +705,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
             '<button class="bl g" data-go="review"><small>Танд шалгах</small><b>' + (R[2].count || 0) + '</b><span>' + (R[4].count || 0) + ' нь хоцорсон</span></button></div>' +
           '<div class="hm-card"><div class="row between"><h2>Хичээлийн хуваарь · ' + DAYN[sd - 1] + ' <span class="muted" style="font-weight:500">' + mine + ' цаг</span></h2><div class="row" style="gap:6px"><div class="tdays">' + dpill + '</div><button class="lnk" id="hmEdit">' + (sch.length ? 'Засах ›' : '+ Оруулах') + '</button></div></div>' +
             (sch.length ? '<div class="axis wk-desk"><div class="lane"></div>' + brk + blocks + tk + nowLine + pops + '</div><div class="wk-mob">' + mlist + '</div>' : '<div class="muted">Хуваариа нэг удаа оруулахад энд цагийн шугам дээр харагдана.</div>') + '</div>' +
+          '<div class="hm-card" id="wkRep"></div>' +
           '<div class="tl-r3"><div class="hm-card"><h2>Миний ангиуд</h2>' + (gl || '<div class="muted">Анги алга. Журнал → "+ Шинэ анги"</div>') + '</div>' +
             '<div class="tiles"><div class="tile"><span class="ico">' + ICC + '</span><div><small>7 хоногийн ирц</small><b>' + attP + '</b></div></div>' +
             '<button class="tile" data-go="review"><span class="ico red">' + ICB + '</span><div><small>Хоцорсон</small><b>' + (R[4].count || 0) + '</b></div></button>' +
@@ -678,6 +731,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
             '<div class="hst s4"><small>7 хоногийн ирц</small><b>' + attP + '</b></div></div>' +
           '<div class="hm-card"><div class="row between"><h2>Хичээлийн хуваарь</h2><button class="lnk" id="hmEdit">' + (sch.length ? 'Хуваарь засах ›' : '+ Хуваариа оруулах') + '</button></div>' +
             (sch.length ? '<div class="wk-desk">' + wh + '</div><div class="wk-mob">' + list + '</div>' : '<div class="muted">Хуваариа нэг удаа оруулахад энд долоо хоногоор нь харагдана.</div>') + '</div>' +
+        '<div class="hm-card" id="wkRep"></div>' +
         '</div>' +
         '<aside class="hm-side">' +
           (cur ? '<div class="nowc"><span class="c">' + esc(cur.s.label) + '</span><div><b>' + (nowL ? 'Одоо' : 'Дараагийн') + '</b><small>' + cur.p + '-р цаг · ' + cur.b[0] + '–' + cur.b[1] + ' · ' + esc(roomTxt(cur.s.room)) + '</small></div><button data-hatt="' + esc(cur.s.label) + '">Ирц</button></div>'
@@ -701,6 +755,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       app.querySelectorAll('[data-ggp]').forEach(function (b) { b.onclick = function () { boardScope = { type: 'group', id: b.dataset.ggp }; boardLesson = null; go('review'); }; });
       if (q('#hmEdit')) q('#hmEdit').onclick = editSchedule;
       function addNote() { var v = q('#nIn').value.trim(); if (!v) return; sb.from('teacher_notes').insert({ teacher_id: me.id, text: v }).then(function (x) { if (!fail(x)) again(); }); }
+      wkRepLoad();
       var lgI = q('#lgIn'); if (lgI) lgI.onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; toast('Лого хуулж байна…');
         var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var k = Math.min(1, 512 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
           c.toBlob(function (bl) { var path = me.id + '/logo/' + Date.now() + '.png';
