@@ -297,6 +297,8 @@ nav.tabs button{position:relative}.nbad{display:none;font-style:normal;backgroun
 .dl-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #EEF0F6}.dl-r b{min-width:60px;font-size:15px}.dl-e{display:flex;flex-direction:column;gap:10px;padding:12px;border:2px solid #2747B8;border-radius:12px;margin:6px 0;background:#F7F9FE}.dl-b{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:10px;padding:10px}.dl-c{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}.dl-c input{width:20px;height:20px}.dl-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.dl-l input,.dl-l select{width:auto;max-width:230px;height:40px}
 .pct-t{margin:6px 0 10px;background:#fff;border-radius:10px}.pct-t td{font-size:13.5px}.pb{height:8px;border-radius:99px;background:#EEF0F6;overflow:hidden}.pb i{display:block;height:8px;border-radius:99px}
 .rn{display:inline-block;min-width:26px;color:#5A6178;font-weight:800}
+.fb-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #E1E4EE;border-radius:12px;padding:8px 12px}.fb-sa{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;cursor:pointer}.fb-sa input,.fb-ck{width:18px;height:18px;flex:0 0 auto;cursor:pointer}#fbN{flex:1}.fb-c.sel{outline:2px solid #B42318;outline-offset:-2px}.fb-dl{margin-left:auto;color:#B42318}
+.tf-it{border-top:1px solid #EEF0F6;padding:10px 0;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
 .ac-it{border-top:1px solid #EEF0F6;padding:10px 0;display:flex;flex-direction:column;gap:6px}.ac-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.ac-ph img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#E9ECF6;cursor:zoom-in}
 .rc-t td:first-child{font-weight:600;font-size:13px;text-align:left}.rc-t th{font-size:12px;text-align:center;white-space:nowrap}.rc-t td{text-align:center;padding:4px 2px}.rc-c{width:36px;height:30px;border-radius:9px;border:1.5px solid #D5DAE8;background:#fff;font-weight:900;font-size:16px;color:#fff;cursor:pointer}.rc-c.on{background:#2747B8;border-color:#2747B8}
 .ab-tel{font-size:12.5px;font-weight:700;color:#2747B8;text-decoration:none;white-space:nowrap;background:#EEF3FF;border-radius:99px;padding:3px 8px}.ab-t th{font-size:12px;white-space:nowrap}.vt-sum td{font-weight:800;color:#4A5170;border-top:2px solid #E6E9F2}
@@ -1292,21 +1294,35 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
     });
   }
   function go(t) { tab = t; drawTabs(); fbSubnav(); ({ home: showHome, review: showReview, library: showLibrary, exams: showExams, homeroom: showHomeroom, feedback: showFeedback, team: showTeam, myfb: showMyFeedback })[t](); countFb(); }
+  var tfEdit = null;
   function showMyFeedback() {
     var rating = 0;
-    app.innerHTML = '<div class="card" style="max-width:640px"><h2>Платформын талаарх санал</h2><div class="muted">Таны санал платформыг сайжруулахад шууд ашиглагдана. Долоо хоногт нэг удаа бөглөхөд хангалттай.</div>' +
+    app.innerHTML = '<div class="card" style="max-width:640px"><h2 id="tfH">Платформын талаарх санал</h2><div class="muted">Таны санал платформыг сайжруулахад шууд ашиглагдана. Долоо хоногт нэг удаа бөглөхөд хангалттай.</div>' +
       '<label class="muted">1. Платформ ажилд тань хэр тус болж байна вэ?</label><div class="row" id="rt">' + [1, 2, 3, 4, 5].map(function (i) { return '<button class="btn ghost" data-rt="' + i + '" style="width:52px">' + i + '</button>'; }).join('') + '</div>' +
       '<label class="muted" for="hs">2. Долоо хоногт ойролцоогоор хэдэн цаг хэмнэсэн бэ?</label><input id="hs" type="number" min="0" max="100" step="0.5" placeholder="жишээ: 2">' +
       '<label class="muted" for="hp">3. Юу хамгийн их тус болсон бэ?</label><textarea id="hp"></textarea>' +
       '<label class="muted" for="ms">4. Юу дутуу байна, юуг засах вэ?</label><textarea id="ms"></textarea>' +
-      '<button class="btn" id="fbsend">Илгээх</button><div class="muted" id="fbprev"></div></div>';
-    app.querySelectorAll('[data-rt]').forEach(function (b) { b.onclick = function () { rating = +b.dataset.rt; app.querySelectorAll('[data-rt]').forEach(function (x) { x.className = 'btn ' + (+x.dataset.rt === rating ? '' : 'ghost'); }); }; });
-    sb.from('teacher_feedback').select('created_at').order('created_at', { ascending: false }).limit(1).then(function (r) { if (r.data && r.data[0]) q('#fbprev').textContent = 'Сүүлд илгээсэн: ' + fmt(r.data[0].created_at); });
+      '<div class="row" style="gap:8px"><button class="btn" id="fbsend" style="flex:2">Илгээх</button><button class="btn ghost" id="fbcan" style="flex:1" hidden>Болих</button></div></div>' +
+      '<div class="card" style="max-width:640px"><h2>Миний илгээсэн санал</h2><div id="tfList" class="muted">Ачаалж байна…</div></div>';
+    var setR = function (v) { rating = v || 0; app.querySelectorAll('[data-rt]').forEach(function (x) { x.className = 'btn ' + (+x.dataset.rt === rating ? '' : 'ghost'); }); };
+    app.querySelectorAll('[data-rt]').forEach(function (b) { b.onclick = function () { setR(+b.dataset.rt); }; });
+    var list = [];
+    var edit = function (x) { tfEdit = x ? x.id : null; setR(x ? x.rating : 0); q('#hs').value = x && x.hours_saved != null ? x.hours_saved : ''; q('#hp').value = x ? x.helped || '' : ''; q('#ms').value = x ? x.missing || '' : '';
+      q('#fbsend').textContent = x ? 'Засвар хадгалах' : 'Илгээх'; q('#fbcan').hidden = !x; q('#tfH').textContent = x ? '✎ Санал засах · ' + fmt(x.created_at) : 'Платформын талаарх санал'; if (x) window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    sb.from('teacher_feedback').select('*').order('created_at', { ascending: false }).limit(50).then(function (r) {
+      list = r.data || []; var bx = q('#tfList'); if (!bx) return;
+      bx.className = ''; bx.innerHTML = list.length ? list.map(function (x) { return '<div class="tf-it"><div class="row between"><b>' + fmt(x.created_at) + '</b><span class="row" style="gap:6px"><button type="button" class="btn ghost" data-tfe="' + x.id + '" style="height:32px;padding:0 10px;font-size:13px">✎ Засах</button><button type="button" class="btn ghost" data-tfd="' + x.id + '" style="height:32px;padding:0 10px;font-size:13px;color:#B42318">🗑</button></span></div>' +
+        '<div class="muted" style="font-size:13px">' + (x.rating ? 'Тус: <b>' + x.rating + '/5</b>' : '') + (x.hours_saved != null ? ' · Хэмнэсэн: <b>' + x.hours_saved + ' цаг</b>' : '') + '</div>' +
+        (x.helped ? '<div><b>Тус болсон:</b> ' + esc(x.helped) + '</div>' : '') + (x.missing ? '<div><b>Дутуу:</b> ' + esc(x.missing) + '</div>' : '') + '</div>'; }).join('') : '<div class="muted">Одоогоор санал илгээгээгүй байна.</div>';
+      bx.querySelectorAll('[data-tfe]').forEach(function (b) { b.onclick = function () { edit(list.filter(function (x) { return x.id === b.dataset.tfe; })[0]); }; });
+      bx.querySelectorAll('[data-tfd]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Устгах уу?'; return; } sb.from('teacher_feedback').delete().eq('id', b.dataset.tfd).then(function (x) { if (!fail(x)) { toast('Санал устгагдлаа'); tfEdit = null; showMyFeedback(); } }); }; });
+    });
+    q('#fbcan').onclick = function () { edit(null); };
     q('#fbsend').onclick = function () {
       var hs = q('#hs').value, row = { rating: rating || null, hours_saved: hs === '' ? null : Number(hs), helped: q('#hp').value.trim() || null, missing: q('#ms').value.trim() || null };
       if (!row.rating && !row.helped && !row.missing) { toast('Ядаж нэг асуултад хариулна уу'); return; }
-      this.disabled = true;
-      sb.from('teacher_feedback').insert(row).then(function (x) { if (fail(x)) { q('#fbsend').disabled = false; return; } toast('Баярлалаа! Санал тань хүрлээ'); isOwner ? showTeam() : showMyFeedback(); });
+      var btn = this; btn.disabled = true;
+      (tfEdit ? sb.from('teacher_feedback').update(row).eq('id', tfEdit) : sb.from('teacher_feedback').insert(row)).then(function (x) { if (fail(x)) { btn.disabled = false; return; } toast(tfEdit ? '✓ Засвар хадгалагдлаа' : 'Баярлалаа! Санал тань хүрлээ'); var wasEdit = tfEdit; tfEdit = null; (isOwner && !wasEdit) ? showTeam() : showMyFeedback(); });
     };
   }
   function showTeam() {
@@ -1401,17 +1417,18 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
         '<div class="row"><button class="chip' + (!fbKind ? ' on' : '') + '" data-fkf="">Бүгд</button><button class="chip' + (fbKind === 'q' ? ' on' : '') + '" data-fkf="q">❓ Асуулт' + (nQ ? ' <b style="color:#C0392B">' + nQ + ' хариугүй</b>' : '') + '</button><button class="chip' + (fbKind === 'c' ? ' on' : '') + '" data-fkf="c">💬 Санал, сэтгэгдэл</button></div>' +
         '<div class="row"><button class="chip' + (!fbClass ? ' on' : '') + '" data-fc="">Бүх анги</button>' + classes.map(function (c) { return '<button class="chip' + (fbClass === c.id ? ' on' : '') + '" data-fc="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
       if (!rows.length) html += '<div class="card muted">Одоогоор санал ирээгүй байна.</div>';
+      else html += '<div class="fb-bar" id="fbBar"><label class="fb-sa"><input type="checkbox" id="fbAll"> Бүгдийг сонгох</label><span id="fbN" class="muted">Устгах саналаа сонгоно уу</span><button type="button" class="btn" id="fbDel" disabled style="width:auto;height:38px;padding:0 14px;background:#B42318">🗑 Устгах</button></div>';
       html += '<div class="fb-grid">';
       rows.forEach(function (x) {
         var isQ = x.kind === 'question', who = (x.students ? esc(x.students.name) : '<i>Нэргүй</i>');
         html += '<div class="fb-c' + (isQ && !x.reply ? ' q' : !x.seen ? ' new' : '') + '">' +
-          '<div class="fb-h">' + (isQ ? '<span class="fk-b q">❓' + (x.reply ? ' ✓' : '') + '</span>' : '<span class="fk-b">💬</span>') + '<b>' + who + '</b><span class="muted">' + esc(cn[x.class_id] || '') + ' · ' + fmt(x.created_at) + '</span></div>' +
+          '<div class="fb-h"><input type="checkbox" class="fb-ck" data-fsel="' + x.id + '" aria-label="Сонгох">' + (isQ ? '<span class="fk-b q">❓' + (x.reply ? ' ✓' : '') + '</span>' : '<span class="fk-b">💬</span>') + '<b>' + who + '</b><span class="muted">' + esc(cn[x.class_id] || '') + ' · ' + fmt(x.created_at) + '</span></div>' +
           (x.lessons ? '<div class="fb-l">Хичээл ' + x.lessons.num + ' · ' + esc(x.lessons.title) + '</div>' : '') +
           '<div class="fb-b">' + esc(x.body) + '</div>' +
           (x.reply ? '<div class="fb-rp"><span>↩ Таны хариу <button class="link" data-fre="' + x.id + '" style="font-size:11.5px">засах</button></span><div style="white-space:pre-wrap">' + esc(x.reply) + '</div></div>' : '') +
           '<div class="fb-rf" data-frf="' + x.id + '" hidden><textarea data-frt="' + x.id + '" maxlength="1000" placeholder="Хариу бичих…' + (x.students ? '' : ' (нэрээ нуусан ч хариу нь очно)') + '">' + esc(x.reply || '') + '</textarea>' +
           '<button class="btn" data-frs="' + x.id + '" style="height:36px;font-size:14px">↩ Илгээх</button></div>' +
-          '<div class="fb-act">' + (x.reply ? '' : '<button class="fb-ab' + (isQ ? ' pri' : '') + '" data-fre="' + x.id + '">↩ Хариу</button>') + (x.seen ? '' : '<button class="fb-ab" data-fs="' + x.id + '">✓ Уншсан</button>') + '</div></div>';
+          '<div class="fb-act">' + (x.reply ? '' : '<button class="fb-ab' + (isQ ? ' pri' : '') + '" data-fre="' + x.id + '">↩ Хариу</button>') + (x.seen ? '' : '<button class="fb-ab" data-fs="' + x.id + '">✓ Уншсан</button>') + '<button class="fb-ab fb-dl" data-fdel="' + x.id + '" aria-label="Устгах">🗑</button></div></div>';
       });
       html += '</div>';
       app.innerHTML = html;
@@ -1421,6 +1438,13 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       app.querySelectorAll('[data-frs]').forEach(function (b) { b.onclick = function () { var t = app.querySelector('[data-frt="' + b.dataset.frs + '"]').value.trim(); if (!t) { toast('Хариугаа бичнэ үү'); return; } b.disabled = true;
         sb.from('feedback').update({ reply: t, replied_at: new Date().toISOString(), seen: true }).eq('id', b.dataset.frs).then(function (x) { b.disabled = false; if (fail(x)) return; toast('↩ Хариу сурагчид очлоо'); countFb(); showFeedback(); }); }; });
       app.querySelectorAll('[data-fs]').forEach(function (b) { b.onclick = function () { sb.from('feedback').update({ seen: true }).eq('id', b.dataset.fs).then(function () { showFeedback(); countFb(); }); }; });
+      var delIds = function (ids, b) { if (!ids.length) return; b.disabled = true; sb.from('feedback').delete().in('id', ids).then(function (x) { b.disabled = false; if (fail(x)) return; toast(ids.length + ' санал устгагдлаа'); countFb(); showFeedback(); }); };
+      var selIds = function () { return Array.prototype.map.call(app.querySelectorAll('[data-fsel]:checked'), function (c) { return c.dataset.fsel; }); };
+      var upBar = function () { var n = selIds().length, d = q('#fbDel'); if (!d) return; d.disabled = !n; delete d.dataset.sure; d.textContent = '🗑 Устгах' + (n ? ' (' + n + ')' : ''); q('#fbN').textContent = n ? n + ' сонгосон' : 'Устгах саналаа сонгоно уу'; app.querySelectorAll('[data-fsel]').forEach(function (c) { c.closest('.fb-c').classList.toggle('sel', c.checked); }); };
+      app.querySelectorAll('[data-fsel]').forEach(function (c) { c.onchange = upBar; });
+      var fa = q('#fbAll'); if (fa) fa.onchange = function () { app.querySelectorAll('[data-fsel]').forEach(function (c) { c.checked = fa.checked; }); upBar(); };
+      var fd = q('#fbDel'); if (fd) fd.onclick = function () { var ids = selIds(); if (!ids.length) return; if (!fd.dataset.sure) { fd.dataset.sure = 1; fd.textContent = ids.length + ' саналыг устгах уу? Дахин дарна'; return; } delIds(ids, fd); };
+      app.querySelectorAll('[data-fdel]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Устгах уу?'; return; } delIds([b.dataset.fdel], b); }; });
       var all = q('#fball'); if (all) all.onclick = function () { var ids = rows.filter(function (x) { return !x.seen; }).map(function (x) { return x.id; }); sb.from('feedback').update({ seen: true }).in('id', ids).then(function () { showFeedback(); countFb(); }); };
     });
   }
