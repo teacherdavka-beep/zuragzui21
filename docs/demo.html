@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Зураг зүй 21 · Платформын танилцуулга</title>
+<title>EduSolveMN · Платформын танилцуулга</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -34,20 +34,42 @@
   .step p{font-size:14px;color:#4B5563;line-height:1.4}
   .open{margin-top:auto;font-size:13px;color:#2F6F9F}
   .hide{display:none!important}
+  .tl{width:100%;height:100%;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(27,42,58,.12);padding:22px 26px}
+  .tl h2{font-size:20px;margin-bottom:4px}.tl .sub{color:#6B7785;font-size:14px;margin-bottom:16px}
+  .kpi{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.kpi div{background:#F1F4F8;border-radius:12px;padding:10px 14px;min-width:120px}
+  .kpi b{display:block;font-size:24px;color:#E07A2F}.kpi span{font-size:13px;color:#4B5563}
+  .day{display:flex;gap:14px;padding:10px 0;border-top:1px solid #E8EDF3}.day .d{flex:none;width:64px;font-weight:700;color:#E07A2F}
+  .day ul{list-style:none;display:flex;flex-direction:column;gap:3px}.day li{font-size:14px;color:#1B2A3A}.day li::before{content:"• ";color:#E07A2F}
 </style>
 </head>
 <body>
 <header>
-  <h1><span>ЦАХИМ ПЛАТФОРМЫН ТАНИЛЦУУЛГА</span>Зураг зүй 21 · багш, сурагчийг холбох платформ</h1>
+  <h1><span>ЦАХИМ ПЛАТФОРМЫН ТАНИЛЦУУЛГА</span>EduSolveMN · багш, сурагч, ангийг нэг дор холбох платформ</h1>
   <div class="tabs">
     <button class="tab on" data-v="t">Багшийн хэсэг</button>
+    <button class="tab" data-v="h">Ангийн хяналт</button>
     <button class="tab" data-v="s">Сурагчийн хэсэг</button>
+    <button class="tab" data-v="u">Шинэчлэл</button>
   </div>
 </header>
 <main>
   <div class="stage" id="stT">
     <div class="laptop"><div class="bar"><i></i><i></i><i></i><b>Багшийн самбар</b></div>
       <div class="view" id="vT"><iframe id="fT" title="Багшийн хэсэг" src="teacher.html"></iframe></div></div>
+  </div>
+  <div class="stage hide" id="stU">
+    <div class="tl">
+      <h2>Тасралтгүй сайжруулалт: туршилт → санал хүсэлт → сайжруулалт</h2>
+      <div class="sub">Сурагч, багш нарын санал хүсэлтэд үндэслэн системийг өдөр бүр шинэчилж байна (2026.11.16–12.02).</div>
+      <div class="kpi"><div><b>76</b><span>сайжруулалт</span></div><div><b>678</b><span>сурагч нэвтэрсэн</span></div><div><b>375</b><span>даалгавар цахимаар</span></div><div><b>5</b><span>багш · 2 сургууль</span></div></div>
+      <div class="day"><div class="d">12.02</div><ul><li>Ангийн тайлан хувиар, үзлэгийн дугаартай</li><li>Өвчтэй, чөлөөтэй бүртгэл; нэгдсэн дүгнэлт долоо хоногоор</li><li>Цагийн таслалт, утас хураалт, цэвэр байдлын бүртгэл</li><li>Ирцийн тэмдэглэл засах, анги бүрийн хичээлийн хугацаа</li><li>Багш нар саналаа засах боломж</li></ul></div>
+      <div class="day"><div class="d">11.26</div><ul><li>Нэг даалгаварт 5 хүртэл зураг илгээх (сурагчийн саналаар)</li><li>Даасан ангийн үүргийн хуваарилалт</li><li>Зураг томруулж харах</li></ul></div>
+      <div class="day"><div class="d">11.25</div><ul><li>Даалгаврын хугацаа, олон хуудастай даалгавар</li><li>Ирцийн мөрөөс эцэг эх рүү залгах</li><li>Цэвэрлэгээний зураг, А/Б групп</li></ul></div>
+      <div class="day"><div class="d">11.24</div><ul><li>Даасан анги: ирц, үзлэг, салааны дарга, дарга нарын код</li><li>Сурагчдын төрсөн өдөр</li></ul></div>
+      <div class="day"><div class="d">11.22–23</div><ul><li>Шалгалт, тестийн сан; шалгалтын дүнг багш батлах</li><li>Багшийн нүүр: хичээлийн хуваарь, тэмдэглэл</li></ul></div>
+      <div class="day"><div class="d">11.21</div><ul><li>Олон багшийн горим, урилгын код, утас + PIN нэвтрэлт</li><li>Багш нарын санал сэтгэгдэл</li></ul></div>
+      <div class="day"><div class="d">11.16–20</div><ul><li>Материалын сан, даалгаврын самбар, журнал</li><li>12е ангиас туршилт эхэлсэн</li></ul></div>
+    </div>
   </div>
   <div class="stage hide" id="stS">
     <div class="phone"><div class="view" id="vS"><iframe id="fS" title="Сурагчийн хэсэг"></iframe></div></div>
@@ -60,6 +82,23 @@
     <div class="step"><div class="n">3</div><div><h3>Даалгаврын самбар</h3><p>Хэн илгээсэн, хэн илгээгээгүйг шууд харж, батлах эсвэл дахин хийлгэнэ.</p></div></div>
     <div class="step"><div class="n">4</div><div><h3>Журнал</h3><p>Баталсан даалгаврын дүн журналд автоматаар бүртгэгдэнэ.</p></div></div>
     <a class="open" href="teacher.html" target="_blank">Шинэ цонхонд нээх ↗</a>
+  </aside>
+  <aside id="asH" class="hide">
+    <h2>Ангийн хяналт</h2>
+    <p class="lead">Ангийн багшийн өдөр тутмын хяналтыг цаасгүй, нэг дор хийнэ. Ангийн дарга, салааны дарга нар утсаараа бүртгэнэ.</p>
+    <div class="step"><div class="n">1</div><div><h3>Ирц</h3><p>Ирсэн, хоцорсон, тасалсан, өвчтэй, чөлөөтэй. Хичээлийн цаг бүрээр тэмдэглэнэ.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3>Зөрчил, дэг журам</h3><p>Цагийн таслалт, утас хураалт, хичээл саатуулах зэргийг тухай бүр бүртгэнэ.</p></div></div>
+    <div class="step"><div class="n">3</div><div><h3>Үзлэг</h3><p>Дүрэмт хувцас, ариун цэвэр, цэвэрлэгээг зурагтай нь бүртгэнэ.</p></div></div>
+    <div class="step"><div class="n">4</div><div><h3>Гэрийн даалгавар</h3><p>Салааны дарга нар хичээл бүрийн гэрийн даалгаврыг шалгаж тэмдэглэнэ.</p></div></div>
+    <div class="step"><div class="n">5</div><div><h3>Салаа, үүрэг</h3><p>Салаа хоорондын оноо автоматаар бодогдож, үүргийг хуваарилна.</p></div></div>
+    <div class="step"><div class="n">6</div><div><h3>Тайлан, эцэг эх</h3><p>Сурагч бүрийн тайлан хувиар, нэгдсэн дүгнэлт долоо хоногоор гарна. Эцэг эх рүү шууд залгана.</p></div></div>
+    <a class="open" href="teacher.html" target="_blank">Шинэ цонхонд нээх ↗</a>
+  </aside>
+  <aside id="asU" class="hide">
+    <h2>Шинэчлэл</h2>
+    <p class="lead">Сурагчдын 35, багш нарын 3 санал хүсэлтээр систем 76 удаа сайжирсан.</p>
+    <div class="step"><div class="n">✓</div><div><h3>Жишээ</h3><p>Сурагч «2 зураг оруулж болохгүй байна» гэж бичихэд маргааш нь 5 хүртэл зураг илгээдэг болгосон.</p></div></div>
+    <div class="step"><div class="n">→</div><div><h3>Дараагийн шат</h3><p>Улирлын эцсийн нэгдсэн үнэлгээ, ангийн болон багшийн ажлын тайлан, эцэг эхийн хэсэг.</p></div></div>
   </aside>
   <aside id="asS" class="hide">
     <h2>Сурагчийн хэсэг</h2>
@@ -86,10 +125,12 @@
   function fitAll(){ fit(document.getElementById('vT'),document.getElementById('fT'),1440); fit(document.getElementById('vS'),fS,390); }
   window.addEventListener('resize',fitAll);
   document.querySelectorAll('.tab').forEach(function(b){ b.onclick=function(){
-    var s=b.dataset.v==='s';
+    var v=b.dataset.v, s=v==='s';
     document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===b);});
-    ['stT','asT'].forEach(function(id){document.getElementById(id).classList.toggle('hide',s);});
-    ['stS','asS'].forEach(function(id){document.getElementById(id).classList.toggle('hide',!s);});
+    document.getElementById('stT').classList.toggle('hide',!(v==='t'||v==='h'));
+    document.getElementById('stS').classList.toggle('hide',v!=='s');
+    document.getElementById('stU').classList.toggle('hide',v!=='u');
+    ['asT','asH','asS','asU'].forEach(function(id){document.getElementById(id).classList.toggle('hide',id!=='as'+v.toUpperCase());});
     if(s&&!loadedS){ fS.src=sUrl; loadedS=true; }
     setTimeout(fitAll,0);
   };});
