@@ -293,6 +293,8 @@ nav.tabs button{position:relative}.nbad{display:none;font-style:normal;backgroun
 .tl-w{position:relative;display:flex}.tl-w>button:first-child{flex:1;width:100%}.tl-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:#F3F4F8;color:#8A90A8;font-size:13px;font-weight:800;cursor:pointer;opacity:.75}.tl-e{right:38px}.tl-x:hover{background:#FDECEE;color:#C0392B;opacity:1}
 .cg-big{grid-column:span 3;grid-row:span 3}.cg-big [data-gv]{height:70vh!important;min-height:420px;cursor:zoom-in}@media(max-width:900px){.cg-big{grid-column:span 2}}.cg-big [data-gv] img{object-fit:contain!important;background:#fff}.cg-hint{display:none;position:absolute;left:6px;bottom:6px;z-index:1;background:rgba(26,31,54,.85);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px}.cg-big .cg-hint{display:block}@media(max-width:560px){.cg-big{grid-column:auto;grid-row:auto}.cg-big [data-gv]{height:62vh!important;min-height:0}}
 .cl-phs{display:flex;gap:8px;flex-wrap:wrap}.cl-th{position:relative}.cl-th img{width:88px;height:88px;object-fit:cover;border-radius:12px;display:block}.cl-th button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#C0394E;color:#fff;font-weight:800;font-size:12px}.dy{border-top:1px solid #EEF0F6;padding:8px 0;display:flex;flex-direction:column;gap:3px}.dy-h{font-weight:800;color:#1E2A5A;font-size:14px}.dy-l{font-size:13.5px;line-height:1.5}.rep-t td.r{color:#B42318;font-weight:700}.rep-t th{font-size:12px}
+.bl-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #EEF0F6}.bl-r b{flex:1;min-width:120px}.bl-r select{width:auto;height:36px;max-width:200px}
+.dl-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #EEF0F6}.dl-r b{min-width:60px;font-size:15px}.dl-e{display:flex;flex-direction:column;gap:10px;padding:12px;border:2px solid #2747B8;border-radius:12px;margin:6px 0;background:#F7F9FE}.dl-b{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:10px;padding:10px}.dl-c{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer}.dl-c input{width:20px;height:20px}.dl-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.dl-l input,.dl-l select{width:auto;max-width:230px;height:40px}
 .ac-it{border-top:1px solid #EEF0F6;padding:10px 0;display:flex;flex-direction:column;gap:6px}.ac-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.ac-ph img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#E9ECF6;cursor:zoom-in}
 .rc-t td:first-child{font-weight:600;font-size:13px;text-align:left}.rc-t th{font-size:12px;text-align:center;white-space:nowrap}.rc-t td{text-align:center;padding:4px 2px}.rc-c{width:36px;height:30px;border-radius:9px;border:1.5px solid #D5DAE8;background:#fff;font-weight:900;font-size:16px;color:#fff;cursor:pointer}.rc-c.on{background:#2747B8;border-color:#2747B8}
 .ab-tel{font-size:12.5px;font-weight:700;color:#2747B8;text-decoration:none;white-space:nowrap;background:#EEF3FF;border-radius:99px;padding:3px 8px}.ab-t th{font-size:12px;white-space:nowrap}.vt-sum td{font-weight:800;color:#4A5170;border-top:2px solid #E6E9F2}
@@ -1918,6 +1920,11 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
   var attDay = null, attSel = null, photoOn2 = false;
   var AST = { present: ['Ирсэн', '#E3F4EA', '#1C6B40'], absent: ['Тасалсан', '#FDECEA', '#A12A1E'], sick: ['Өвчтэй', '#F3E8FD', '#6B2FA3'], excused: ['Чөлөөтэй', '#EEF1FA', '#2747B8'], late: ['Хоцорсон', '#FFF3E5', '#8A4B0B'] };
   var NOTES = ['no_notebook', 'no_supplies', 'phone', 'sleep', 'talk', 'disrupt'];
+  function blRow(l, label) { return '<div class="bl-r">' + (label ? '<b>' + label + '</b>' : '') + '<select data-blk="' + l.id + '" aria-label="Тэмдэглэлийн төрөл засах">' + Object.keys(KIND).map(function (k) { return '<option value="' + k + '"' + (k === l.kind ? ' selected' : '') + '>' + KIND[k] + '</option>'; }).join('') + '</select>' + (l.photo_path ? '<span class="muted" style="font-size:12px">📷</span>' : '') + '<button type="button" class="btn ghost" data-bld="' + l.id + '" style="height:34px;padding:0 10px;font-size:13px;color:#B42318">✕ Устгах</button></div>'; }
+  function bindBl(after) {
+    app.querySelectorAll('[data-blk]').forEach(function (sl) { sl.onchange = function () { sb.from('behavior_logs').update({ kind: sl.value }).eq('id', sl.dataset.blk).then(function (x) { if (!fail(x)) { toast('Засагдлаа · ' + KIND[sl.value]); after(); } }); }; });
+    app.querySelectorAll('[data-bld]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Устгах уу?'; return; } b.disabled = true; sb.from('behavior_logs').delete().eq('id', b.dataset.bld).then(function (x) { if (!fail(x)) { toast('Тэмдэглэл устлаа'); after(); } }); }; });
+  }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function dayRange(s) { var a = new Date(s + 'T00:00:00'), b = new Date(a.getTime() + 864e5); return [a.toISOString(), b.toISOString()]; }
   function showAttendance() {
@@ -1949,7 +1956,8 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           html += '<div class="sticky"><div class="row between"><b>' + esc(byId[attSel].name) + '</b><button class="btn ghost" id="acl">Болих</button></div>' +
             '<div class="muted" style="margin-top:6px">Ирц</div><div class="row">' + Object.keys(AST).map(function (s) { return '<button class="btn" data-as="' + s + '" style="background:' + AST[s][1] + ';color:' + AST[s][2] + ';border:1.5px solid ' + (st[attSel] === s ? AST[s][2] : 'transparent') + '">' + AST[s][0] + '</button>'; }).join('') + '</div>' +
             '<div class="muted" style="margin-top:6px">Тэмдэглэл</div><div class="row">' + NOTES.map(function (n) { return '<button class="btn amber" data-nk="' + n + '">' + KIND[n] + '</button>'; }).join('') +
-            (photoOn2 ? '<button class="btn dark" id="cam2">Зурагтай</button><input type="file" accept="image/*" capture="environment" id="camf2" hidden>' : '') + '</div></div>';
+            (photoOn2 ? '<button class="btn dark" id="cam2">Зурагтай</button><input type="file" accept="image/*" capture="environment" id="camf2" hidden>' : '') + '</div>' +
+            (logs.filter(function (l) { return l.student_id === attSel; }).length ? '<div class="muted" style="margin-top:8px">Энэ өдрийн тэмдэглэл · засах, устгах</div>' + logs.filter(function (l) { return l.student_id === attSel; }).map(function (l) { return blRow(l); }).join('') : '') + '</div>';
         }
         app.innerHTML = html;
         bindCTabs();
@@ -1967,6 +1975,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           sb.from('behavior_logs').insert(row).then(function (x) { if (!fail(x)) { toast(KIND[kind] + ' · бүртгэгдлээ'); showAttendance(); } });
         }
         app.querySelectorAll('[data-nk]').forEach(function (b) { b.onclick = function () { addNote(b.dataset.nk, null); }; });
+        bindBl(showAttendance);
         var cam = q('#cam2'); if (cam) { var f = q('#camf2'); cam.onclick = function () { f.click(); }; f.onchange = function () { var file = f.files[0]; if (!file) return; var path = attSel + '/' + Date.now() + '.jpg'; sb.storage.from('behavior').upload(path, file, { contentType: file.type || 'image/jpeg' }).then(function (x) { if (!fail(x)) addNote('phone', path); }); }; }
         q('#allp').onclick = function () {
           var rows = kids.filter(function (k) { return !st[k.id]; }).map(function (k) { return { student_id: k.id, day: attDay, status: 'present' }; });
@@ -2000,13 +2009,14 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           Object.keys(KIND).map(function (k) { return '<button class="btn amber" data-kind="' + k + '">' + KIND[k] + '</button>'; }).join('') +
           (photoOn ? '<button class="btn dark" id="cam">Зурагтай бүртгэх</button><input type="file" accept="image/*" capture="environment" id="camf" hidden>' : '') + '</div></div>';
       }
-      html += '<h3>Өнөөдрийн тэмдэглэл</h3>' + (todayLogs.length ? '<div class="card">' + todayLogs.map(function (l) { return '<div class="row between"><span><b>' + esc(ids[l.student_id].name) + '</b> · ' + KIND[l.kind] + (l.photo_path ? ' · зурагтай' : '') + '</span><span class="muted">' + fmt(l.created_at) + '</span></div>'; }).join('') + '</div>' : '<div class="muted">Одоогоор алга.</div>');
+      html += '<h3>Өнөөдрийн тэмдэглэл</h3>' + (todayLogs.length ? '<div class="card">' + todayLogs.map(function (l) { return blRow(l, esc(ids[l.student_id].name) + ' <span class="muted" style="font-weight:500;font-size:12px">' + fmt(l.created_at) + '</span>'); }).join('') + '</div>' : '<div class="muted">Одоогоор алга.</div>');
       app.innerHTML = html;
       bindCTabs();
       q('#ph').onclick = function () { photoOn = !photoOn; showLesson(); };
       app.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { sel = sel === b.dataset.k ? null : b.dataset.k; showLesson(); }; });
       var cl = q('#cl'); if (cl) cl.onclick = function () { sel = null; showLesson(); };
       app.querySelectorAll('[data-kind]').forEach(function (b) { b.onclick = function () { addLog(b.dataset.kind, null); }; });
+      bindBl(showLesson);
       var cam = q('#cam'); if (cam) {
         var f = q('#camf'); cam.onclick = function () { f.click(); };
         f.onchange = function () {
@@ -2886,6 +2896,17 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
         var vid = L.video_url ? '<div style="width:44px;height:54px;border-radius:6px;background:#1E2A5A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3 L17 10 L6 17 Z" fill="#fff"/></svg></div>' : '<div style="width:44px;height:54px;border-radius:6px;border:1.5px dashed #A9B1CC"></div>';
         var g2 = gacc.filter(function (x) { return x.lesson_id === L.id; }), hasT = (L.test_key || []).length || (L.test || []).length;
         html += '<div class="row"><button class="btn green" data-panel="send">Ангид илгээх' + (a2.length + g2.length ? ' (' + (a2.length + g2.length) + ' ангид нээлттэй)' : '') + '</button>' + (hasT && (a2.length || g2.length) ? '<button class="btn ghost" data-panel="tstat">📊 Тестийн явц</button>' : '') + '<button class="btn ghost" data-panel="edit">Гарчиг, видео засах</button></div>';
+        if (a2.length + g2.length) {
+          var dtl = function (iso) { if (!iso) return ''; var d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+          var dlRows = a2.map(function (a) { var c = classes.filter(function (k) { return k.id === a.class_id; })[0]; return c ? { k: 'c:' + a.class_id, n: c.name, a: a } : null; }).concat(g2.map(function (a) { var g = groups.filter(function (k) { return k.id === a.group_id; })[0]; return g ? { k: 'g:' + a.group_id, n: g.name, a: a } : null; })).filter(Boolean);
+          html += '<div class="card"><div class="row between"><h3>📅 Анги бүрийн хугацаа</h3><span class="muted" style="font-size:12.5px">Анги бүрт даалгавар, тестийн хугацааг тусад нь засна</span></div>' + dlRows.map(function (x) { var a = x.a, tOn = a.test_open && !(a.test_until && new Date(a.test_until) <= new Date());
+            if (libEd === L.id + '|' + x.k) return '<div class="dl-e" data-dle="' + x.k + '"><b style="font-size:16px">' + esc(x.n) + '</b>' +
+              '<div class="dl-b"><label class="dl-c"><input type="checkbox" id="edT"' + (a.tasks_open ? ' checked' : '') + '> 📝 Даалгавар нээлттэй</label><label class="muted dl-l">Сүүлийн хугацаа <input type="datetime-local" id="edDue" value="' + dtl(a.due_at) + '"></label><span class="muted" style="font-size:12px">Хоосон бол хугацаагүй. Хугацаа өнгөрсний дараа илгээвэл «хоцорсон» болно.</span></div>' +
+              '<div class="dl-b"><label class="dl-c"><input type="checkbox" id="edQ"' + (a.test_open ? ' checked' : '') + '> 🧪 Тест нээлттэй</label><label class="muted dl-l">Хаагдах <input type="datetime-local" id="edTu" value="' + dtl(a.test_until) + '"></label><label class="muted dl-l">Сурагч бүрт <select id="edTm">' + [10, 15, 20, 30, 40, 45, 60, 80, 90].map(function (m) { return '<option value="' + m + '"' + ((a.test_min || 40) === m ? ' selected' : '') + '>' + m + ' мин</option>'; }).join('') + '</select></label><span class="muted" style="font-size:12px">Хаагдах цаг хоосон бол хаагдахгүй.</span></div>' +
+              '<label class="dl-c"><input type="checkbox" id="edV"' + (a.video_hidden ? '' : ' checked') + '> 🎬 Видео харуулах</label>' +
+              '<div class="row" style="gap:8px"><button type="button" class="btn" id="edSave" style="flex:2">Хадгалах</button><button type="button" class="btn ghost" id="edX" style="flex:1">Болих</button></div></div>';
+            return '<div class="dl-r"><b>' + esc(x.n) + '</b><span class="pill ' + (a.tasks_open ? 'p-green' : '') + '">📝 ' + (a.tasks_open ? (a.due_at ? fmt(a.due_at) + ' хүртэл' : 'хугацаагүй') : 'хаалттай') + '</span><span class="pill ' + (tOn ? 'p-blue' : '') + '">🧪 ' + (tOn ? (a.test_until ? fmt(a.test_until) + ' хүртэл' : 'нээлттэй') + ' · ' + (a.test_min || 40) + ' мин' : 'хаалттай') + '</span>' + (a.video_hidden ? '<span class="pill p-amber">🎬 нуусан</span>' : '') + '<button type="button" class="btn ghost" data-dled="' + x.k + '" style="height:34px;padding:0 12px;font-size:13px;margin-left:auto">✎ Засах</button></div>'; }).join('') + '</div>';
+        }
         html += '<div class="card"><div class="row between"><h3>Видео, линкүүд</h3><button class="btn ghost" data-panel="edit">Засах</button></div>' + vidPreview(L.video_url) +
           ((L.extra_links || []).length ? '<div class="muted" style="margin-top:4px">Нэмэлт линкүүд</div>' + linksPreview(L.extra_links) : '') + '</div>';
         html += GRID + tile('data-panel="test"', '<div style="width:44px;height:54px;border-radius:6px;background:#2747B8;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center">?</div>', 'Тест', ((L.test_key || []).length ? 'Файлаар · ' + L.test_key.length + ' асуулт' : (L.test || []).length + ' асуулт') + ' · засах') +
@@ -2940,7 +2961,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
               (a.tasks_open ? '<span class="pill p-green">Даалгавар ' + (a.due_at ? fmt(a.due_at) + ' хүртэл' : 'хугацаагүй') + '</span>' : '') + (a.video_hidden ? '<span class="pill p-amber">🎬 Видео нуусан</span>' : '') + '</div>'; };
           var opened = a2.map(function (a) { var c = classes.filter(function (k) { return k.id === a.class_id; })[0]; return c ? stRow(c.name, a, 'c:' + a.class_id) : ''; }).concat(g2.map(function (a) { var g = groups.filter(function (k) { return k.id === a.group_id; })[0]; return g ? stRow(g.name, a, 'g:' + a.group_id) : ''; })).join('');
           html += '<div class="card" style="border:2px solid #1C7C4A"><div class="row between"><h3>Ангид илгээх</h3><button class="btn ghost" data-panel="">Хаах</button></div>' +
-            (opened ? '<div><b style="font-size:14px">Одоо нээлттэй</b>' + opened + '<div class="muted" style="font-size:12.5px;margin-top:6px">Хугацааг өөрчлөх бол ангиа сонгоод доороос дахин илгээнэ. Сурагчдын хийсэн ажил хэвээр үлдэнэ.</div></div>' : '') +
+            (opened ? '<div class="muted" style="font-size:12.5px">Нээлттэй ангиудын хугацааг дээрх <b>«📅 Анги бүрийн хугацаа»</b> хэсгээс тус тусад нь засна. Энд сонгосон бүх ангид нэг ижил хугацаа очно.</div>' : '') +
             '<div class="muted">1. Аль анги руу</div><div class="row"><button class="btn green" id="allg" type="button">Бүх ' + libGrade + '-р анги</button></div><div class="row" id="pc">' +
             classes.map(function (c) { var on = a2.some(function (x) { return x.class_id === c.id; }); return '<button class="chip' + (on ? ' on' : '') + '" data-pc="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>' +
             (groups.length ? '<div class="muted">Сонгон, давтлага, дугуйлан</div><div class="row" id="pg">' + groups.map(function (g) { var on = g2.some(function (x) { return x.group_id === g.id; }); return '<button class="chip' + (on ? ' on' : '') + '" data-pg="' + g.id + '" style="border-color:#5B2A86">' + esc(g.name) + '</button>'; }).join('') + '</div>' : '') +
@@ -2954,6 +2975,13 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       app.innerHTML = '<style>.link-c{background:none;border:0;color:#2747B8;font-weight:600;font-size:16px;padding:6px 2px;cursor:pointer}</style>' + html;
       bindFiles(files); bindPv();
       if (libPanel === 'tstat' && L) tsLoad(L.id);
+      app.querySelectorAll('[data-dled]').forEach(function (b) { b.onclick = function () { libEd = L.id + '|' + b.dataset.dled; showLibrary(); }; });
+      var edX = q('#edX'); if (edX) edX.onclick = function () { libEd = null; showLibrary(); };
+      var edS = q('#edSave'); if (edS && L) edS.onclick = function () { var k = libEd.split('|')[1].split(':'), du = q('#edDue').value, tu = q('#edTu').value, tq = q('#edQ').checked;
+        if (q('#edT').checked && du && new Date(du) < new Date() && !edS.dataset.sure) { edS.dataset.sure = 1; edS.textContent = 'Өнгөрсөн цаг байна · Тийм, хадгалах'; return; }
+        var upd = { tasks_open: q('#edT').checked, due_at: du ? new Date(du).toISOString() : null, test_open: tq, test_until: tu ? new Date(tu).toISOString() : null, test_min: +q('#edTm').value, video_hidden: !q('#edV').checked };
+        edS.disabled = true;
+        (k[0] === 'c' ? sb.from('lesson_access').update(upd).eq('lesson_id', L.id).eq('class_id', k[1]) : sb.from('group_access').update(upd).eq('lesson_id', L.id).eq('group_id', k[1])).then(function (x) { if (fail(x)) { edS.disabled = false; return; } toast('✓ Хугацаа хадгалагдлаа'); libEd = null; showLibrary(); }); };
       app.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { libGradeSet = true; libGrade = +b.dataset.g; libUnit = null; openLesson = null; libPanel = null; showLibrary(); }; });
       app.querySelectorAll('[data-nav]').forEach(function (b) {
         b.onclick = function () {
@@ -3111,7 +3139,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
   }
 
   // ---------- Тестийн явц (багш) ----------
-  var tsAll = false;
+  var tsAll = false, libEd = null;
   function tsLoad(lid) {
     if (!q('#tsBox')) return;
     sb.rpc('teacher_test_status', { p_lesson: lid }).then(function (r) {
