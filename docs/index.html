@@ -73,6 +73,7 @@ textarea{width:100%;min-height:90px;border:1.5px solid #C5CADB;border-radius:10p
 .xs{position:fixed;inset:0;z-index:90;background:#EEF1F7;display:flex;flex-direction:column;font-size:15px}
 .xs-top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#1E2A5A;color:#fff}
 .xs-top b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xs-top button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;height:36px;padding:0 10px;font-weight:700;font-size:13px}
+#netBan{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B42318;color:#fff;font-weight:700;text-align:center;padding:10px 12px;font-size:14px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .xs-tm{background:#fff;color:#1E2A5A;font-weight:800;border-radius:99px;padding:5px 10px;font-size:14px}.xs-tm.end{background:#B42318;color:#fff}
 .xs-tabs{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:#fff;border-bottom:1px solid #E1E4EE;align-items:center}
 .xs-tabs>button{flex:none;border:1.5px solid #C5CADB;background:#fff;border-radius:99px;height:34px;padding:0 12px;font-weight:700;font-size:13px;color:#1A1F36}
@@ -1086,20 +1087,21 @@ main{padding-bottom:96px!important}
       mySubsHtml(t) +
       (canSend(t) ? '<button class="btn" id="send">' + (isRedo(t) ? 'Дахин зурж илгээх' : (t.tasks_open ? 'Зураг илгээх' : 'Нөхөж илгээх')) + '</button>' : '') + '</div>';
     html += '<div class="card' + (t.tasks_open ? '' : ' locked') + '"><div class="row"><h2>Дасгал ажил, даалгавар</h2>' + (t.tasks_open ? '' : lockIcon) + '</div>' +
-      (t.tasks_open ? '<div class="muted">Багш нээсэн' + (t.due_at ? ' · хугацаа ' + fmtDate(t.due_at) : '') + '</div>' + dueBadge(t) +
+      (t.tasks_open ? '<div class="muted">Багш нээсэн' + (t.due_at ? ' · хугацаа ' + fmtDate(t.due_at) + ' ' + fmtTime(t.due_at) : '') + '</div>' + dueBadge(t) +
         (t.exercise_url ? ((/\.(png|jpe?g|webp|gif)(\?|$)/i).test(t.exercise_url) ? '<a href="' + esc(t.exercise_url) + '" target="_blank" rel="noopener"><img alt="Дасгалын хуудас" src="' + esc(t.exercise_url) + '" style="width:100%;border-radius:10px;border:1px solid #C5CADB"></a><div class="muted">Зураг дээр дарж томруулна</div>' : '<a class="btn sec" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="' + esc(t.exercise_url) + '">Дасгалын хуудас харах</a>') : '<div class="muted">Дасгалын хуудсыг багш ангид тараана.</div>')
         : '<div class="muted">Багш нээх үед энд гарна</div>') + '</div>';
     html += '<div class="card' + (t.test_open || t.test_result ? '' : ' locked') + '"><div class="row"><h2>Тест</h2>' +
       (t.test_result ? '<span class="pill p-green">Дүн ' + t.test_result.score + '/' + t.test_result.total + '</span>' : (t.test_open ? '' : lockIcon)) + '</div>' +
       (t.test_result ? '<div class="muted">Тест өгсөн. Дүн журналд орсон.</div>' :
-        (t.test_open && t.test_count ? '<div class="muted">Багш нээсэн · ' + t.test_count + ' асуулт · шууд дүгнэгдэнэ' + (t.test_until ? ' · <b style="color:#B42318">' + Math.max(0, Math.ceil((new Date(t.test_until) - Date.now()) / 60000)) + ' мин үлдсэн</b>' : '') + '</div><button class="btn sec" id="test">Тест эхлэх</button>' :
+        (t.test_open && t.test_count ? (t.test_att && !t.test_att.finished ? '<div class="muted">Та тест эхлүүлсэн · <b style="color:#B42318">' + Math.max(0, Math.ceil((new Date(t.test_att.deadline) - Date.now()) / 60000)) + ' мин үлдсэн</b> · хариулт тань хадгалагдсан</div><button class="btn" id="test">Тестээ үргэлжлүүлэх</button>' :
+          '<div class="muted">Багш нээсэн · ' + t.test_count + ' асуулт · ' + (t.test_min || 40) + ' минут' + (t.test_until ? ' · <b style="color:#B42318">' + fmtDate(t.test_until) + ' ' + fmtTime(t.test_until) + '-д хаагдана</b>' : '') + '</div><button class="btn sec" id="test">Тест эхлэх</button>') :
           '<div class="muted">Багш нээх үед энд гарна</div>')) + '</div>';
     html += feedbackCard(t.id);
     app.innerHTML = html;
     document.getElementById('back').onclick = function () { loadHome(); };
     var sbtn = document.getElementById('send'); if (sbtn) sbtn.onclick = showSubmit;
     bindDel();
-    var tb = document.getElementById('test'); if (tb) tb.onclick = showTest;
+    var tb = document.getElementById('test'); if (tb) tb.onclick = testIntro;
     bindFeedback();
     addNav();
     window.scrollTo(0, 0);
@@ -1380,11 +1382,11 @@ main{padding-bottom:96px!important}
   // ---------- ШАЛГАЛТЫН ДЭЛГЭЦ: том хуудас + жижиг хариулт ----------
   function examSplit(o) {
     // o: { title, files[], n, labels[], until, draw[], onBack, onSubmit(ans, photos, btn, err) }
-    var ans = {}, cur = 0, zoom = 1, big = false, ph = {}, files = (o.files || []).filter(function (u) { return !/\.pdf(\?|$)/i.test(u); }), pdfs = (o.files || []).filter(function (u) { return /\.pdf(\?|$)/i.test(u); });
+    var ans = o.ans || {}, cur = 0, zoom = 1, big = false, ph = {}, leftMs = o.left || function () { return new Date(o.until) - Date.now(); }, files = (o.files || []).filter(function (u) { return !/\.pdf(\?|$)/i.test(u); }), pdfs = (o.files || []).filter(function (u) { return /\.pdf(\?|$)/i.test(u); });
     var draw = o.draw || [], tabs = files.map(function (_, i) { return { k: 'p' + i, t: 'Хуудас ' + (i + 1) }; }).concat(draw.map(function (_, i) { return { k: 'd' + i, t: '✏️ Зураг ' + (i + 1) }; }));
     if (!tabs.length && pdfs.length) tabs.push({ k: 'pdf', t: 'PDF' });
     var ov = document.createElement('div'); ov.className = 'xs'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
-    function close() { ov.remove(); document.body.style.overflow = ''; }
+    function close() { clearTimeout(ov._t); ov.remove(); document.body.style.overflow = ''; }
     function shrinkPh(f) { return new Promise(function (res) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (bl) { res({ blob: bl, url: URL.createObjectURL(bl) }); }, 'image/jpeg', 0.85); }; im.onerror = function () { res(null); }; im.src = u; }); }
     function viewHtml() {
       var tb = tabs[cur]; if (!tb) return '<div class="muted" style="padding:20px">Тестийн хуудсыг багш тараана.</div>';
@@ -1398,7 +1400,7 @@ main{padding-bottom:96px!important}
     }
     function render() {
       var nA = Object.keys(ans).length, isPage = tabs[cur] && tabs[cur].k[0] === 'p';
-      ov.innerHTML = '<div class="xs-top"><button type="button" id="xsBack">← Гарах</button><b>' + esc(o.title) + '</b>' + (o.until ? '<span class="xs-tm" id="xsTm"></span>' : '') + '</div>' +
+      ov.innerHTML = '<div class="xs-top"><button type="button" id="xsBack">← Гарах</button><b>' + esc(o.title) + '</b>' + (o.until || o.left ? '<span class="xs-tm" id="xsTm"></span>' : '') + '</div>' +
         '<div class="xs-tabs">' + tabs.map(function (t, i) { return '<button type="button" data-tab="' + i + '" class="' + (i === cur ? 'on' : '') + (t.k[0] === 'd' && (ph[+t.k.slice(1)] || []).length ? ' ok' : '') + '">' + t.t + '</button>'; }).join('') + (isPage ? '<span class="xs-z"><button type="button" data-zz="-1" aria-label="Жижигрүүлэх">−</button><button type="button" data-zz="1" aria-label="Томруулах">+</button></span>' : '') + '</div>' +
         '<div class="xs-view" id="xsView">' + viewHtml() + '</div>' +
         '<div class="xs-ans' + (big ? ' big' : '') + '"><div class="xs-ah"><b>Хариулт</b><span>' + nA + ' / ' + o.n + '</span>' + (draw.length ? '<span>· 📷 ' + draw.filter(function (_, i) { return (ph[i] || []).length; }).length + '/' + draw.length + '</span>' : '') + '<button type="button" class="xs-big" id="xsBig">' + (big ? '▼ Хураах' : '▲ Дэлгэх') + '</button><button type="button" id="xsFin">Илгээх</button></div><div class="err" id="xsErr"></div>' +
@@ -1406,7 +1408,7 @@ main{padding-bottom:96px!important}
       bind();
     }
     function bind() {
-      ov.querySelector('#xsBack').onclick = function () { var b = this; if (!b.dataset.sure && (Object.keys(ans).length || Object.keys(ph).length)) { b.dataset.sure = 1; b.textContent = 'Гарах уу? Хариулт устна'; return; } close(); o.onBack(); };
+      ov.querySelector('#xsBack').onclick = function () { var b = this; if (o.keep) { close(); o.onBack(); return; } if (!b.dataset.sure && (Object.keys(ans).length || Object.keys(ph).length)) { b.dataset.sure = 1; b.textContent = 'Гарах уу? Хариулт устна'; return; } close(); o.onBack(); };
       ov.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.tab; render(); ov.querySelector('#xsView').scrollTop = 0; }; });
       ov.querySelectorAll('[data-zz]').forEach(function (b) { b.onclick = function () { zoom = Math.max(1, Math.min(3, zoom + 0.5 * +b.dataset.zz)); var im = ov.querySelector('#xsView>img'); if (im) { im.style.width = (zoom * 100) + '%'; im.classList.toggle('zin', zoom > 1); } }; });
       var pim = ov.querySelector('#xsView>img');
@@ -1417,7 +1419,7 @@ main{padding-bottom:96px!important}
         v.scrollLeft = fx * pim.offsetWidth - (e.clientX - vr.left); v.scrollTop = fy * pim.offsetHeight - (e.clientY - vr.top);
       };
       ov.querySelector('#xsBig').onclick = function () { big = !big; ov.querySelector('.xs-ans').classList.toggle('big', big); this.textContent = big ? '▼ Хураах' : '▲ Дэлгэх'; };
-      ov.querySelectorAll('.xs-grid [data-q]').forEach(function (b) { b.onclick = function () { ans[b.dataset.q] = +b.dataset.o; ov.querySelectorAll('.xs-grid [data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); b.parentNode.classList.add('done'); var nx = ov.querySelector('.xs-q[data-row="' + (+b.dataset.q + 1) + '"]'), g = ov.querySelector('.xs-grid'); if (nx && g && nx.offsetTop + nx.offsetHeight > g.scrollTop + g.clientHeight) g.scrollTo({ top: nx.offsetTop - g.clientHeight + nx.offsetHeight + 8, behavior: 'smooth' }); ov.querySelector('.xs-ah span').textContent = Object.keys(ans).length + ' / ' + o.n; }; });
+      ov.querySelectorAll('.xs-grid [data-q]').forEach(function (b) { b.onclick = function () { ans[b.dataset.q] = +b.dataset.o; ov.querySelectorAll('.xs-grid [data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); b.parentNode.classList.add('done'); var nx = ov.querySelector('.xs-q[data-row="' + (+b.dataset.q + 1) + '"]'), g = ov.querySelector('.xs-grid'); if (nx && g && nx.offsetTop + nx.offsetHeight > g.scrollTop + g.clientHeight) g.scrollTo({ top: nx.offsetTop - g.clientHeight + nx.offsetHeight + 8, behavior: 'smooth' }); ov.querySelector('.xs-ah span').textContent = Object.keys(ans).length + ' / ' + o.n; if (o.onPick) o.onPick(ans); }; });
       ov.querySelectorAll('[data-phin]').forEach(function (inp) { inp.onchange = function () { var f = this.files[0]; if (!f) return; var i = +tabs[cur].k.slice(1); shrinkPh(f).then(function (p) { if (!p) return; (ph[i] = ph[i] || []).push(p); render(); }); }; });
       ov.querySelectorAll('[data-phx]').forEach(function (b) { b.onclick = function () { var i = +tabs[cur].k.slice(1); ph[i].splice(+b.dataset.phx, 1); if (!ph[i].length) delete ph[i]; render(); }; });
       ov.querySelector('#xsFin').onclick = function () {
@@ -1428,62 +1430,111 @@ main{padding-bottom:96px!important}
         b.disabled = true; b.textContent = 'Илгээж байна…';
         o.onSubmit(ans, ph, b, err, close);
       };
-      if (o.until) { var tm = ov.querySelector('#xsTm'), tick = function () { if (!document.body.contains(tm)) return; var ms = new Date(o.until) - Date.now(); if (ms <= 0) { tm.textContent = '⏰ Дууслаа'; tm.className = 'xs-tm end'; return; } tm.textContent = '⏱ ' + Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0'); if (ms < 300000) tm.className = 'xs-tm end'; clearTimeout(ov._t); ov._t = setTimeout(tick, 1000); }; tick(); }
+      if (o.until || o.left) { var tm = ov.querySelector('#xsTm'), tick = function () { if (!document.body.contains(tm)) return; var ms = leftMs(); if (ms <= 0) { tm.textContent = '⏰ Дууслаа'; tm.className = 'xs-tm end'; if (o.onTimeUp && !ov._up) { ov._up = 1; o.onTimeUp(); } return; } tm.textContent = '⏱ ' + Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0'); if (ms < 300000) tm.className = 'xs-tm end'; clearTimeout(ov._t); ov._t = setTimeout(tick, 1000); }; tick(); }
     }
     render();
+    return { close: close, alive: function () { return document.body.contains(ov); } };
   }
-  function showFileTest(t, d) {
+  // ---------- ТЕСТ: серверийн цаг, автомат хадгалалт, офлайн ----------
+  function netBan(on, txt) { var b = document.getElementById('netBan'); if (!on) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'netBan'; b.setAttribute('role', 'status'); document.body.appendChild(b); } b.textContent = txt || '📵 Интернэт тасарсан. Хариултууд тань утсанд хадгалагдсан'; }
+  function testSess(t, d, done) {
+    var key = 'ta_' + t.id, off = new Date(d.now).getTime() - Date.now(), dl = new Date(d.deadline).getTime(), ans = {}, busy = false, again = false, dead = false, fin = false, deb, hb;
+    Object.keys(d.answers || {}).forEach(function (k) { ans[k] = +d.answers[k]; });
+    try { var loc = JSON.parse(localStorage.getItem(key) || 'null'); if (loc && loc.a) Object.keys(loc.a).forEach(function (k) { ans[k] = +loc.a[k]; }); } catch (e) {}
+    var clear = function () { try { localStorage.removeItem(key); } catch (e) {} };
+    var onl = function () { S.save(); };
+    var S = {
+      ans: ans, ui: null,
+      left: function () { return dl - (Date.now() + off); },
+      pick: function () { try { localStorage.setItem(key, JSON.stringify({ a: ans, at: Date.now() })); } catch (e) {} clearTimeout(deb); deb = setTimeout(S.save, 700); },
+      save: function () {
+        if (dead) return; if (busy) { again = true; return; } busy = true; again = false;
+        var fail = function () { busy = false; if (!dead) netBan(true); };
+        sb.rpc('student_test_save', { p_token: token, p_lesson: t.id, p_answers: ans }).then(function (r) {
+          busy = false; if (dead) return;
+          if (r.error) { netBan(true); return; }
+          netBan(false); var x = r.data || {};
+          if (x.now) off = new Date(x.now).getTime() - Date.now();
+          if (x.deadline) dl = new Date(x.deadline).getTime();
+          if (x.error === 'done') { fin = true; S.stop(); clear(); S.end(x); return; }
+          if (again) S.save();
+        }, fail);
+      },
+      finish: function () {
+        if (fin) return; fin = true; S.stop();
+        var go = function () {
+          sb.rpc('student_finish_test', { p_token: token, p_lesson: t.id, p_answers: ans }).then(function (r) {
+            if (r.error) { netBan(true, '📵 Интернэт тасарсан. Холбогдмогц хариулт тань илгээгдэнэ…'); setTimeout(go, 5000); return; }
+            netBan(false); clear(); S.end(r.data || {});
+          }, function () { netBan(true, '📵 Интернэт тасарсан. Холбогдмогц хариулт тань илгээгдэнэ…'); setTimeout(go, 5000); });
+        };
+        go();
+      },
+      end: function (x) { if (S.ui) S.ui.close(); done(x); },
+      stop: function () { dead = true; clearTimeout(deb); clearInterval(hb); window.removeEventListener('online', onl); if (!fin) netBan(false); }
+    };
+    window.addEventListener('online', onl);
+    hb = setInterval(function () { if (S.alive && !S.alive()) { S.stop(); return; } S.save(); }, 20000);
+    setTimeout(S.save, 300);
+    return S;
+  }
+  function testResult(t, x) {
+    loadHome(function () {
+      curTopic = home.topics.filter(function (k) { return k.id === t.id; })[0] || t;
+      var r = curTopic.test_result || {}, sc = x.score != null ? x.score : r.score, tot = x.total != null ? x.total : r.total;
+      app.innerHTML = '<div class="card" style="align-items:center;text-align:center;padding:28px 18px"><h1>Таны дүн: ' + (sc != null ? sc + '/' + tot : '—') + '</h1>' +
+        (x.kind === 'auto' || x.kind === 'time' ? '<div class="due r">⏰ Хугацаа дууссан тул хариулт тань автоматаар илгээгдлээ</div>' : '') +
+        '<div class="muted">Дүн багшийн журналд автоматаар бүртгэгдлээ.</div><button class="btn" id="ok">Сэдэв рүү буцах</button></div>';
+      document.getElementById('ok').onclick = showTopic; window.scrollTo(0, 0);
+    });
+  }
+  function testIntro() {
+    var t = curTopic;
+    if (t.test_att && !t.test_att.finished) { showTest(); return; }
+    var m = t.test_min || 40, wl = t.test_until ? Math.floor((new Date(t.test_until) - Date.now()) / 60000) : 1e9, eff = Math.max(1, Math.min(m, wl));
+    app.innerHTML = '<button class="link" id="back">← Буцах</button><div class="card" style="gap:12px"><h1>Тест · ' + esc(t.title) + '</h1>' +
+      '<div style="font-size:15px;line-height:1.7">⏱ Эхлүүлсний дараа <b>' + eff + ' минутын</b> дотор хийнэ.<br>🔒 Тестийг <b>нэг л удаа</b> эхлүүлнэ. Гараад буцаж орсон ч цаг зогсохгүй.<br>💾 Хариулт бүр автоматаар хадгалагдана. Интернэт тасарч, утас унтарсан ч алдагдахгүй.<br>📨 Хугацаа дуусахад хариулт тань автоматаар илгээгдэнэ.</div>' +
+      (eff < m ? '<div class="due r">Тест ' + fmtTime(t.test_until) + '-д хаагдах тул танд ' + eff + ' минут байна</div>' : '') +
+      '<button class="btn" id="go">Тест эхлүүлэх</button><button class="btn sec" id="no">Дараа хийх</button></div>';
+    document.getElementById('back').onclick = showTopic; document.getElementById('no').onclick = showTopic;
+    document.getElementById('go').onclick = function () { this.disabled = true; showTest(); };
+    window.scrollTo(0, 0);
+  }
+  function showFileTest(t, d, S) {
     var L = (d.labels === 'cyr' ? 'АБВГДЕ' : 'abcdef').slice(0, d.opts || 4).split('');
-    examSplit({ title: 'Тест · ' + t.title, files: d.files, n: d.n, labels: L, until: t.test_until, draw: [], onBack: showTopic,
-      onSubmit: function (ans, ph, b, err, close) {
-        sb.rpc('student_finish_test', { p_token: token, p_lesson: t.id, p_answers: ans }).then(function (r) {
-          var d2 = r.data || {}; close();
-          if (d2.error) { toast(d2.error === 'done' ? 'Та тест өгсөн байна' : 'Тест хаагдсан байна'); }
-          loadHome(function () {
-            curTopic = home.topics.filter(function (x) { return x.id === t.id; })[0] || t;
-            app.innerHTML = '<div class="card" style="align-items:center;text-align:center;padding:28px 18px"><h1>Таны дүн: ' + (d2.score != null ? d2.score + '/' + d2.total : '—') + '</h1>' +
-              '<div class="muted">Дүн багшийн журналд автоматаар бүртгэгдлээ.</div><button class="btn" id="ok">Сэдэв рүү буцах</button></div>';
-            document.getElementById('ok').onclick = showTopic;
-          });
-        });
-      } });
+    S.ui = examSplit({ title: 'Тест · ' + t.title, files: d.files, n: d.n, labels: L, left: S.left, ans: S.ans, keep: true, draw: [],
+      onPick: S.pick, onTimeUp: S.finish, onBack: function () { S.stop(); showTopic(); },
+      onSubmit: function () { S.finish(); } });
+    S.alive = S.ui.alive;
   }
-  function runTimer() { var tt = app.querySelector('.ttimer'); if (!tt) return; var tick = function () { if (!document.body.contains(tt)) return; var ms = new Date(tt.dataset.until) - Date.now(); if (ms <= 0) { tt.textContent = '⏰ Хугацаа дууссан · одоо илгээнэ үү'; tt.classList.add('end'); return; } var m = Math.floor(ms / 60000), sx = Math.floor(ms / 1000) % 60; tt.textContent = '⏱ ' + m + ':' + String(sx).padStart(2, '0') + ' үлдсэн'; if (ms < 5 * 60000) tt.classList.add('end'); setTimeout(tick, 1000); }; tick(); }
   function showTest() {
     var t = curTopic;
     app.innerHTML = '<div class="muted">Тест ачаалж байна…</div>';
     sb.rpc('student_test', { p_token: token, p_lesson: t.id }).then(function (r) {
+      if (r.error) { toast('Интернэт холболтоо шалгаад дахин оролдоно уу'); showTopic(); return; }
       var d = r.data || {};
-      if (d.error) { toast(d.error === 'done' ? 'Та тест өгсөн байна' : 'Тест хаагдсан байна'); loadHome(function () { showTopic(); }); return; }
-      if (d.mode === 'file') { showFileTest(t, d); return; }
-      var qs = d.questions || [], ans = {};
-      var html = '<button class="link" id="back">← Буцах</button><h1>Тест · ' + esc(t.title) + '</h1>' + (t.test_until ? '<div class="ttimer" data-until="' + esc(t.test_until) + '"></div>' : '');
+      if (d.error) { toast(d.error === 'done' ? 'Та тест өгсөн байна' : 'Тест хаагдсан байна'); loadHome(function () { curTopic = home.topics.filter(function (k) { return k.id === t.id; })[0] || t; showTopic(); }); return; }
+      var S = testSess(t, d, function (x) { testResult(t, x); });
+      if (d.mode === 'file') { showFileTest(t, d, S); return; }
+      var qs = d.questions || [], ans = S.ans;
+      var html = '<button class="link" id="back">← Гарах (цаг үргэлжилнэ)</button><h1>Тест · ' + esc(t.title) + '</h1><div class="ttimer" id="tTm"></div>';
       qs.forEach(function (q, i) {
         html += '<div class="card"><b style="line-height:1.4">' + (i + 1) + '. ' + esc(q.q) + '</b>' + (q.img ? '<img alt="" src="' + esc(q.img) + '" style="width:100%;border-radius:8px">' : '') +
-          (q.opts || []).map(function (o, j) { return '<button class="opt" data-q="' + i + '" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+          (q.opts || []).map(function (o, j) { return '<button class="opt' + (ans[i] === j ? ' on' : '') + '" data-q="' + i + '" data-o="' + j + '">' + esc(o) + '</button>'; }).join('') + '</div>';
       });
       html += '<div class="err" id="err"></div><button class="btn" id="fin">Илгээх</button>';
       app.innerHTML = html;
-      document.getElementById('back').onclick = showTopic;
-      runTimer();
+      var tm = document.getElementById('tTm'); S.alive = function () { return document.body.contains(tm); };
+      document.getElementById('back').onclick = function () { S.stop(); showTopic(); };
+      var tick = function () { if (!document.body.contains(tm)) return; var ms = S.left(); if (ms <= 0) { tm.textContent = '⏰ Хугацаа дууслаа · илгээж байна…'; tm.classList.add('end'); S.finish(); return; } tm.textContent = '⏱ ' + Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') + ' үлдсэн'; tm.classList.toggle('end', ms < 5 * 60000); setTimeout(tick, 1000); };
+      tick();
       app.querySelectorAll('.opt').forEach(function (b) {
-        b.onclick = function () {
-          ans[b.dataset.q] = +b.dataset.o;
-          app.querySelectorAll('.opt[data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.toggle('on', x === b); });
-        };
+        b.onclick = function () { ans[b.dataset.q] = +b.dataset.o; app.querySelectorAll('.opt[data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); S.pick(); };
       });
       document.getElementById('fin').onclick = function () {
-        if (Object.keys(ans).length < qs.length) { document.getElementById('err').textContent = 'Бүх асуултад хариулна уу.'; return; }
-        this.disabled = true;
-        sb.rpc('student_finish_test', { p_token: token, p_lesson: t.id, p_answers: ans }).then(function (r) {
-          var d2 = r.data || {};
-          loadHome(function () {
-            curTopic = home.topics.filter(function (x) { return x.id === t.id; })[0] || t;
-            app.innerHTML = '<div class="card" style="align-items:center;text-align:center;padding:28px 18px"><h1>Таны дүн: ' + (d2.score != null ? d2.score + '/' + d2.total : '—') + '</h1>' +
-              '<div class="muted">Дүн багшийн журналд автоматаар бүртгэгдлээ.</div><button class="btn" id="ok">Сэдэв рүү буцах</button></div>';
-            document.getElementById('ok').onclick = showTopic;
-          });
-        });
+        var miss = []; for (var i = 0; i < qs.length; i++) if (ans[i] == null) miss.push(i + 1);
+        if (miss.length && !this.dataset.sure) { this.dataset.sure = 1; document.getElementById('err').textContent = 'Хариулаагүй: ' + miss.join(', ') + '. Ингээд илгээх бол дахин дарна.'; return; }
+        this.disabled = true; this.textContent = 'Илгээж байна…'; S.finish();
       };
       window.scrollTo(0, 0);
     });
