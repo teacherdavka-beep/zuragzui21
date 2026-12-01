@@ -73,6 +73,8 @@ textarea{width:100%;min-height:90px;border:1.5px solid #C5CADB;border-radius:10p
 .xs{position:fixed;inset:0;z-index:90;background:#EEF1F7;display:flex;flex-direction:column;font-size:15px}
 .xs-top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#1E2A5A;color:#fff}
 .xs-top b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xs-top button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;height:36px;padding:0 10px;font-weight:700;font-size:13px}
+.dupw img{outline:3px solid #E08A1E;outline-offset:-3px}.dup-w{background:#FFF3E5;color:#8A4B0B;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700;margin-top:6px}.tk-box{display:flex;flex-direction:column;gap:6px;background:#F4F6FB;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.tk-row{display:flex;align-items:center;gap:5px}.tk-row span{min-width:72px;font-size:13px;color:#5A6178}.tk-row button{flex:1;min-height:38px;border-radius:9px;border:1.5px solid #C9D6F5;background:#fff;color:#2747B8;font-weight:700;font-size:13px}.tk-row button.on{background:#2747B8;color:#fff;border-color:#2747B8}
+.tch{color:#5A6178!important;font-weight:600}.tch a{color:#2747B8;text-decoration:none;font-weight:700}
 #netBan{position:fixed;left:0;right:0;top:0;z-index:99999;background:#B42318;color:#fff;font-weight:700;text-align:center;padding:10px 12px;font-size:14px;line-height:1.35;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .xs-tm{background:#fff;color:#1E2A5A;font-weight:800;border-radius:99px;padding:5px 10px;font-size:14px}.xs-tm.end{background:#B42318;color:#fff}
 .xs-tabs{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:#fff;border-bottom:1px solid #E1E4EE;align-items:center}
@@ -172,7 +174,7 @@ main>.card:first-child{background:linear-gradient(135deg,#FFFFFF 0%,#F2EEFF 100%
 .cl-tt{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #F0F2F7}.cl-tt span{display:flex;flex-direction:column;font-weight:600}.cl-tt small{font-size:12px;color:#B42318}.cl-tt.bad span{color:#B42318}
 .cl-dp{display:flex;gap:10px;padding:8px 10px;border-radius:12px}.cl-dp b{width:62px;flex:none}.cl-dp.today{background:#F4F6FB}.cl-dp.me{background:#EFEBFF}.cl-dp u{text-decoration:none;font-weight:800;color:#5B4FD6}
 .cl-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cl-tile{border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}.cl-tile b{font-size:22px}.cl-tile span{font-size:11.5px;font-weight:600;color:#4A5170;line-height:1.2}.cl-tile.ok{background:#E7F6EF}.cl-tile.ok b{color:#1F7A6E}.cl-tile.bad{background:#FDECEE}.cl-tile.bad b{color:#B42318}.cl-star{background:linear-gradient(90deg,#FFF3C4,#FFE1EC);border-radius:12px;padding:9px 12px;font-weight:700;color:#7A4B00}
-.hw-wrap{overflow-x:auto;margin:6px -4px;-webkit-overflow-scrolling:touch}.hw-t{border-collapse:separate;border-spacing:3px;font-size:13px}.hw-t th button{border:0;background:#EEF3FF;color:#2747B8;border-radius:10px;padding:4px 6px;min-width:52px;display:flex;flex-direction:column;align-items:center;font-family:inherit;cursor:pointer;position:relative}.hw-t th button b{font-size:15px}.hw-t th button small{font-size:10.5px;font-weight:600}.hw-t th button i{position:absolute;top:-4px;right:-4px;background:#1F7A6E;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center}.hw-t th button.no{background:#EEF0F5;color:#8A90A8}.hw-n{position:sticky;left:0;background:#fff;font-weight:600;padding-right:6px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}.hw-t td button{width:52px;height:38px;border-radius:10px;border:1.5px solid #BFE5D6;background:#E7F6EF;color:#1F7A6E;font-weight:900;font-size:16px;cursor:pointer}.hw-t td button.pt{background:#FFF1DC;border-color:#F3C98B;color:#A0560B}.hw-t th button small{white-space:nowrap}.hw-t td button.x{background:#FDECEE;border-color:#F2B8C0;color:#C0392B}.hw-dash{display:block;width:52px;text-align:center;color:#B9BED0}
+.hw-wrap{overflow-x:auto;margin:6px -4px;-webkit-overflow-scrolling:touch}.hw-t{border-collapse:separate;border-spacing:3px;font-size:13px}.hw-t th button{border:0;background:#EEF3FF;color:#2747B8;border-radius:10px;padding:4px 6px;min-width:52px;display:flex;flex-direction:column;align-items:center;font-family:inherit;cursor:pointer;position:relative}.hw-t th button b{font-size:15px}.hw-t th button small{font-size:10.5px;font-weight:600}.hw-t th button i{position:absolute;top:-4px;right:-4px;background:#1F7A6E;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center}.hw-t th button.no{background:#EEF0F5;color:#8A90A8}.hw-n{position:sticky;left:0;background:#fff;font-weight:600;padding-right:6px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}.hw-t td button{width:52px;height:38px;border-radius:10px;border:1.5px solid #BFE5D6;background:#E7F6EF;color:#1F7A6E;font-weight:900;font-size:16px;cursor:pointer}.hw-t td button.pt{background:#FFF1DC;border-color:#F3C98B;color:#A0560B}.hw-t th button small{white-space:nowrap}.hw-t td button.x{background:#FDECEE;border-color:#F2B8C0;color:#C0392B}.hw-dash{display:block;width:52px;text-align:center;color:#B9BED0}.hw-ab{display:grid;place-items:center;width:52px;height:40px;border-radius:10px;font-weight:800;font-size:15px}.hw-ab.s{background:#E8F1FD;color:#2E6FD8}.hw-ab.e{background:#F1ECFB;color:#6B4BB5}.hw-ab.a{background:#FDECEA;color:#B42318}
 .vg-h{background:#FDF1F3;color:#B42318;border-radius:10px;padding:4px 6px;min-width:44px;display:flex;flex-direction:column;align-items:center}.vg-h.now{background:#B42318;color:#fff}.vg-h b{font-size:15px}.vg-h small{font-size:10.5px;font-weight:600}.vg-t td button{width:44px;height:38px;border-radius:10px;border:1.5px dashed #D5DAE8;background:#fff;font-size:15px;cursor:pointer;padding:0}.vg-t td button.v{border:1.5px solid #F2B8C0;background:#FDECEE}.vg-leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#6B7290}.vg-cur{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#FDECEE;border-radius:10px;padding:8px 10px;font-weight:600;color:#B42318}.vg-cur button{border:0;background:#fff;color:#B42318;border-radius:99px;padding:4px 10px;font-weight:700;cursor:pointer}
 .hr-chk-k{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.hr-chk-k button{border:1.5px solid #D5DAE8;background:#fff;border-radius:99px;padding:8px 12px;font-weight:600;font-size:13.5px;color:#1A1F36}.hr-chk-k button.bad{background:#FDECEE;border-color:#C0394E;color:#B42318}
 .hr-leg{background:#FFF6E0;color:#7A4E00;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.6}
@@ -313,7 +315,7 @@ main{padding-bottom:96px!important}
   // ---------- LOGIN ----------
   function auBrand() {
     var cn = info ? info['class'] : '', sub = info ? [info.subject, info.school].filter(Boolean).join(' · ') : '';
-    return '<div class="au"><div class="au-brand"><img src="icon.png" alt=""><b>EduSolveMN</b><div class="au-tag">' + (sub ? esc(sub) : 'Шийдэл. Хялбар. Хурдан.') + '</div><span class="au-role">🎒 Сурагч' + (cn ? ' · ' + esc(cn) + ' анги' : '') + '</span></div>';
+    return '<div class="au"><div class="au-brand"><img src="' + esc(info && info.logo ? info.logo : 'icon.png') + '" alt=""><b>EduSolveMN</b><div class="au-tag">' + (sub ? esc(sub) : 'Шийдэл. Хялбар. Хурдан.') + '</div><span class="au-role">🎒 Сурагч' + (cn ? ' · ' + esc(cn) + ' анги' : '') + '</span></div>';
   }
   function showLogin(msg) {
     setHeader();
@@ -589,11 +591,12 @@ main{padding-bottom:96px!important}
     var short = subAbbr;
     var saved = P.filter(function (p) { return lg[p]; }).length;
     return '<div class="card"><div class="row between"><h2>§Гэрийн даалгавар</h2>' + (saved ? '<span class="pill p-green">✓ ' + saved + '/' + P.length + ' цаг</span>' : '') + '</div>' +
-      '<div class="muted">Бүгд <b style="color:#1F7A6E">✓</b> гэж эхэлнэ. Нүдэн дээр дарах бүрт: <b style="color:#C0392B">✗ хийгээгүй</b> → <b style="color:#A0560B">½ дутуу</b> → <b style="color:#1F7A6E">✓ хийсэн</b>. Даалгавар өгөөгүй хичээлийн <b>нэр</b> дээр дарна.</div>' +
+      '<div class="muted"><b style="color:#2E6FD8">Ө</b> өвчтэй, <b style="color:#6B4BB5">Ч</b> чөлөөтэй, <b style="color:#B42318">Т</b> тасалсан хүүхдийг ирцээс автоматаар тэмдэглэнэ. Бусад нь <b style="color:#1F7A6E">✓</b> гэж эхэлнэ. Нүдэн дээр дарах бүрт: <b style="color:#C0392B">✗ хийгээгүй</b> → <b style="color:#A0560B">½ дутуу</b> → <b style="color:#1F7A6E">✓ хийсэн</b>. Даалгавар өгөөгүй хичээлийн <b>нэр</b> дээр дарна.</div>' +
       '<div class="hw-wrap"><table class="hw-t"><thead><tr><th></th>' + P.map(function (p) { var no = hrHwNo.indexOf(p) >= 0; return '<th><button type="button" data-hwc="' + p + '" class="' + (no ? 'no' : '') + '"><b>' + p + '</b><small>' + (no ? 'өгөөгүй' : esc(short(tt[p] || 'цаг'))) + '</small>' + (lg[p] ? '<i>✓</i>' : '') + '</button></th>'; }).join('') + '</tr></thead><tbody>' +
-      kids.map(function (k) { return '<tr><td class="hw-n">' + esc(k.name) + '</td>' + P.map(function (p) { var no = hrHwNo.indexOf(p) >= 0, x = (hrHwG[p] || []).indexOf(k.id) >= 0, pt = (hrHwPt[p] || []).indexOf(k.id) >= 0; return '<td>' + (no ? '<span class="hw-dash">—</span>' : '<button type="button" data-hwg="' + p + '" data-k="' + k.id + '" class="' + (x ? 'x' : pt ? 'pt' : '') + '">' + (x ? '✗' : pt ? '½' : '✓') + '</button>') + '</td>'; }).join('') + '</tr>'; }).join('') +
+      kids.map(function (k) { var ab = HWAB[(d.att || {})[k.id]]; if (ab) return '<tr><td class="hw-n">' + esc(k.name) + '</td>' + P.map(function () { return '<td><span class="hw-ab ' + ab[1] + '" title="' + ab[2] + '">' + ab[0] + '</span></td>'; }).join('') + '</tr>'; return '<tr><td class="hw-n">' + esc(k.name) + '</td>' + P.map(function (p) { var no = hrHwNo.indexOf(p) >= 0, x = (hrHwG[p] || []).indexOf(k.id) >= 0, pt = (hrHwPt[p] || []).indexOf(k.id) >= 0; return '<td>' + (no ? '<span class="hw-dash">—</span>' : '<button type="button" data-hwg="' + p + '" data-k="' + k.id + '" class="' + (x ? 'x' : pt ? 'pt' : '') + '">' + (x ? '✗' : pt ? '½' : '✓') + '</button>') + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table></div><div class="hr-sum" id="hwSum">' + hwSumTxt(P) + '</div><button class="btn" id="hwSave">Хүснэгт хадгалах</button></div>';
   }
+  var HWAB = { sick: ['Ө', 's', 'Өвчтэй'], excused: ['Ч', 'e', 'Чөлөөтэй'], absent: ['Т', 'a', 'Тасалсан'] };
   function hwSumTxt(P) { var n = 0, m = 0; P.forEach(function (p) { if (hrHwNo.indexOf(p) < 0) { n += (hrHwG[p] || []).length; m += (hrHwPt[p] || []).length; } }); return (n || m) ? [n ? n + ' хийгээгүй' : '', m ? m + ' дутуу' : ''].filter(Boolean).join(' · ') : 'Бүгд даалгавраа хийсэн 👍'; }
   function fmtDay(t) { var x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + fmtTime(t); }
   function hrAnnList(d, mine) { var a = d.ann || [];
@@ -721,7 +724,7 @@ main{padding-bottom:96px!important}
       var isToday = clsDay === c.dow, ttn = isToday ? (c.ttn || {}) : {};
       h += '<div class="card"><h2>🗓 Хичээлийн хуваарь</h2><div class="cl-days">' + days.map(function (d) { return '<button type="button" data-cld="' + d + '" class="' + (d === clsDay ? 'on' : '') + '">' + DOWN[d].slice(0, 2) + (d === c.dow ? '<i></i>' : '') + '</button>'; }).join('') + '</div>' +
         '<div class="muted" style="font-size:12.5px">' + DOWN[clsDay] + (isToday ? ' · өнөөдөр' : '') + '</div>' +
-        c.tt.filter(function (t) { return t.d === clsDay; }).map(function (t) { var n = ttn[t.p]; return '<div class="cl-tt' + (n ? ' bad' : '') + '"><b class="hr-per">' + t.p + '</b><span>' + esc(t.s) + (n ? '<small>⚠️ ' + ({ missed: 'Хичээл ороогүй', swap: 'Өөр хичээл орсон', other: 'Өөрчлөлттэй' }[n.k] || '') + (n.n ? ' — ' + esc(n.n) : '') + '</small>' : '') + '</span></div>'; }).join('') + '</div>';
+        c.tt.filter(function (t) { return t.d === clsDay; }).map(function (t) { var n = ttn[t.p]; return '<div class="cl-tt' + (n ? ' bad' : '') + '"><b class="hr-per">' + t.p + '</b><span>' + esc(t.s) + ((c.tch || {})[t.s] && (c.tch[t.s].n || c.tch[t.s].p) ? '<small class="tch">👩‍🏫 ' + esc(c.tch[t.s].n || '') + (c.tch[t.s].p ? ' · <a href="tel:' + esc(String(c.tch[t.s].p).replace(/[^\d+]/g, '')) + '">📞 ' + esc(c.tch[t.s].p) + '</a>' : '') + '</small>' : '') + (n ? '<small>⚠️ ' + ({ missed: 'Хичээл ороогүй', swap: 'Өөр хичээл орсон', other: 'Өөрчлөлттэй' }[n.k] || '') + (n.n ? ' — ' + esc(n.n) : '') + '</small>' : '') + '</span></div>'; }).join('') + '</div>';
     }
     // duty
     var dp = c.duty_plan || [];
@@ -931,8 +934,8 @@ main{padding-bottom:96px!important}
       if (i >= 0) { a.splice(i, 1); t.push(k); st = 'pt'; } else if (j >= 0) { t.splice(j, 1); st = ''; } else { a.push(k); st = 'x'; }
       b.className = st; b.textContent = st === 'x' ? '✗' : st === 'pt' ? '½' : '✓'; var e = document.getElementById('hwSum'); if (e) e.textContent = hwSumTxt(Object.keys(hrHwG).map(Number)); }; });
     app.querySelectorAll('[data-hwc]').forEach(function (b) { b.onclick = function () { var p = +b.dataset.hwc, i = hrHwNo.indexOf(p); if (i >= 0) hrHwNo.splice(i, 1); else hrHwNo.push(p); redraw(); }; });
-    var hwS = document.getElementById('hwSave'); if (hwS) hwS.onclick = function () { var b = this, P = Object.keys(hrHwG).map(Number), m = {}; P.forEach(function (p) { m[p] = hrHwNo.indexOf(p) >= 0 ? [] : hrHwG[p]; }); b.disabled = true;
-      sb.rpc('hr_save_hw', { p_token: token, p_checked: P.filter(function (p) { return hrHwNo.indexOf(p) < 0; }), p_missed: m, p_nohw: hrHwNo, p_partial: (function () { var o = {}; P.forEach(function (p) { o[p] = hrHwNo.indexOf(p) >= 0 ? [] : (hrHwPt[p] || []); }); return o; })() }).then(function (r) { b.disabled = false; if (r.error || (r.data && r.data.error)) { toast('Хадгалж чадсангүй'); return; } toast('✓ Даалгаврын хүснэгт хадгалагдлаа'); hrHwG = null; hrLoad(redraw); }); };
+    var hwS = document.getElementById('hwSave'); if (hwS) hwS.onclick = function () { var b = this, P = Object.keys(hrHwG).map(Number), m = {}; var okK = function (id) { return !HWAB[(hrMe.att || {})[id]]; }; P.forEach(function (p) { m[p] = hrHwNo.indexOf(p) >= 0 ? [] : hrHwG[p].filter(okK); }); b.disabled = true;
+      sb.rpc('hr_save_hw', { p_token: token, p_checked: P.filter(function (p) { return hrHwNo.indexOf(p) < 0; }), p_missed: m, p_nohw: hrHwNo, p_partial: (function () { var o = {}; P.forEach(function (p) { o[p] = hrHwNo.indexOf(p) >= 0 ? [] : (hrHwPt[p] || []).filter(okK); }); return o; })() }).then(function (r) { b.disabled = false; if (r.error || (r.data && r.data.error)) { toast('Хадгалж чадсангүй'); return; } toast('✓ Даалгаврын хүснэгт хадгалагдлаа'); hrHwG = null; hrLoad(redraw); }); };
     app.querySelectorAll('[data-vc]').forEach(function (b) { b.onclick = function () { var k = (hrMe.students || []).filter(function (x) { return x.id === b.dataset.vc; })[0]; hrViolPop(b.dataset.vc, +b.dataset.vp, k ? k.name : ''); }; });
     var va = document.getElementById('hvAdd'); if (va) va.onclick = function () {
       var s = document.getElementById('hvS').value, k = app.querySelector('#hvK button.on'); if (!s) { toast('Сурагчаа сонгоно уу'); return; }
@@ -1112,7 +1115,7 @@ main{padding-bottom:96px!important}
   var photoUrls = {};
   function myPhotos(t) {
     var out = [];
-    (t.my_subs || []).forEach(function (x) { (x.paths || []).forEach(function (p) { out.push({ sub: x.id, path: p, status: x.status }); }); });
+    (t.my_subs || []).forEach(function (x) { (x.paths || []).forEach(function (p, j) { out.push({ sub: x.id, path: p, status: x.status, task: (x.tasks || [])[j] }); }); });
     return out;
   }
   function localPv(path) { try { return localStorage.getItem('pp_' + path); } catch (e) { return null; } }
@@ -1130,7 +1133,7 @@ main{padding-bottom:96px!important}
       '<div class="strip">' + ph.map(function (x, i) {
         var src = photoUrls[x.path] || localPv(x.path) || '';
         return '<div class="ph">' + (src ? '<img alt="Илгээсэн зураг ' + (i + 1) + '" data-pp="' + esc(x.path) + '" src="' + src + '">' : '<img alt="Илгээсэн зураг ' + (i + 1) + '" data-pp="' + esc(x.path) + '" style="opacity:0">') +
-          '<span class="no">' + (i + 1) + '</span>' +
+          '<span class="no">' + (x.task ? 'Д' + x.task : (i + 1)) + '</span>' +
           '</div>';
       }).join('') + '</div>' +
       (subs[0].status === 'fake' ? '' : '<button class="btn sec" id="delAll" data-sub="' + subs[0].id + '" style="color:#B42318;border-color:#E8B4B0">Өмнөхөө устгаад дахин илгээх</button>');
@@ -1309,15 +1312,26 @@ main{padding-bottom:96px!important}
     function addFiles(list) {
       var all = Array.prototype.slice.call(list || []), fs = all.slice(0, MAX - photos.length);
       if (all.length > fs.length) full();
-      fs.reduce(function (pr, f) { return pr.then(function () { return shrink(f).then(function (p) { photos.push(p); drawPh(); }); }); }, Promise.resolve())
-        .catch(function () { toast('Зураг уншиж чадсангүй'); });
+      fs.reduce(function (pr, f) { return pr.then(function () { return shrink(f).then(function (p) { p.task = photos.length + 1; photos.push(p); drawPh(); }); }); }, Promise.resolve())
+        .catch(function () { toast('Зураг уншиж чадсангүй'); }).then(dupCheck);
     }
     cam.onchange = function () { addFiles(cam.files); cam.value = ''; };
     gal.onchange = function () { addFiles(gal.files); gal.value = ''; };
+    function dupCheck() {
+      var hs = photos.map(function (p) { return p.hash; });
+      photos.forEach(function (p, i) { p.dup = hs.indexOf(p.hash) < i ? 'Энэ зургийг 2 удаа сонгосон байна' : null; });
+      sb.rpc('student_photo_check', { p_token: token, p_lesson: t.id, p_hashes: hs }).then(function (r) {
+        (r.data || []).forEach(function (x) { var p = photos[x.i]; if (!p || p.hash !== x.h || p.dup) return;
+          p.dup = x.other ? 'Ангийн өөр хүүхдийн илгээсэн зурагтай ижил байна' : x.own_other ? 'Энэ зургийг «' + x.own_other + '» сэдэвт илгээсэн байна' : x.own ? 'Энэ зургийг өмнө илгээсэн байна. Засаад шинээр зураг авна уу' : null; });
+        drawPh();
+      }, function () {});
+    }
     function drawPh() {
       var el = document.getElementById('ph');
       el.innerHTML = photos.length ? '<div class="muted" style="margin-bottom:6px"><b>' + photos.length + ' / ' + MAX + ' зураг</b> бэлэн · ✕ дарж хасна</div><div class="strip">' +
-        photos.map(function (p, i) { return '<div class="ph"><img alt="" src="' + p.preview + '"><span class="no">' + (i + 1) + '</span><button class="x" data-rm="' + i + '" aria-label="Хасах">✕</button></div>'; }).join('') + '</div>' : '';
+        photos.map(function (p, i) { return '<div class="ph' + (p.dup ? ' dupw' : '') + '"><img alt="" src="' + p.preview + '"><span class="no">' + (i + 1) + '</span><button class="x" data-rm="' + i + '" aria-label="Хасах">✕</button></div>'; }).join('') + '</div>' +
+        photos.map(function (p, i) { return p.dup ? '<div class="dup-w">⚠️ ' + (i + 1) + '-р зураг: ' + esc(p.dup) + '</div>' : ''; }).join('') +
+        (photos.length ? '<div class="tk-box"><b>Зураг бүр аль даалгаврынх вэ?</b>' + photos.map(function (p, i) { return '<div class="tk-row"><span>' + (i + 1) + '-р зураг</span>' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-tk="' + i + '" data-n="' + n + '" class="' + (p.task === n ? 'on' : '') + '" aria-label="Даалгавар ' + n + '">Д' + n + '</button>'; }).join('') + '</div>'; }).join('') + '</div>' : '') : '';
       var pend = photos.map(function (p, i) { return p.codeOk ? '' : '<div class="card" style="border:2px solid #2747B8;gap:10px"><b style="font-size:16px">' + (i + 1) + '-р зураг: зүүн доод буланд таны код <span style="color:#2747B8">' + esc(myCode) + '</span> тод харагдаж байна уу?</b>' +
         '<img alt="Зургийн зүүн доод булан" src="' + p.corner + '" style="width:100%;border-radius:10px;border:1px solid #C5CADB;background:#fff">' +
         '<div class="choice"><button data-cy="' + i + '">Тийм, харагдаж байна</button><button data-cn="' + i + '">Үгүй, код алга</button></div></div>'; }).join('');
@@ -1327,7 +1341,8 @@ main{padding-bottom:96px!important}
         photos.splice(+b.dataset.cn, 1); drawPh();
         document.getElementById('err').textContent = 'Код алга. Дэвтрийнхээ зүүн доод буланд ' + myCode + ' гэж үзгээр тод бичээд, дахин зураг авна уу.';
       }; });
-      el.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { photos.splice(+b.dataset.rm, 1); drawPh(); }; });
+      el.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { photos.splice(+b.dataset.rm, 1); dupCheck(); drawPh(); }; });
+      el.querySelectorAll('[data-tk]').forEach(function (b) { b.onclick = function () { photos[+b.dataset.tk].task = +b.dataset.n; drawPh(); }; });
       var stp = el.querySelector('.strip'); if (stp) { stripArrows(stp); stp.scrollLeft = stp.scrollWidth; }
     }
     var yes = document.getElementById('yes'), no = document.getElementById('no');
@@ -1338,6 +1353,7 @@ main{padding-bottom:96px!important}
       if (!photos.length) { err.textContent = 'Эхлээд зургаа авна уу.'; return; }
       if (photos.some(function (p) { return !p.codeOk; })) { err.textContent = 'Зураг бүрийн зүүн доод буланд ' + myCode + ' код харагдаж байгааг шалгаад "Тийм" дарна уу.'; return; }
       if (claim === null) { err.textContent = 'Багшид үзүүлсэн эсэхээ сонгоно уу.'; return; }
+      if (photos.some(function (p) { return p.dup; }) && !b.dataset.dupok) { b.dataset.dupok = '1'; err.textContent = '⚠️ Өмнө илгээсэн зураг байна. ✕ дарж хасаад шинээр зураг авна уу. Ингээд илгээх бол дахин дарна.'; return; }
       if (!b.dataset.codeok) {
         var ov = document.createElement('div'); ov.className = 'bd-pop';
         ov.innerHTML = '<div class="bd-pc" style="background:#fff"><div style="font-size:48px">✍️</div><b style="font-size:19px">Кодоо бичихээ мартаагүй биз?</b><div style="font-size:15px">Зураг бүрийн <b>зүүн доод буланд</b><div style="font-size:30px;font-weight:900;color:#2747B8;letter-spacing:.04em;margin:6px 0">' + esc(myCode) + '</div>гэж бичсэн үү?</div>' +
@@ -1360,6 +1376,7 @@ main{padding-bottom:96px!important}
         return sb.rpc('student_submit', { p_token: token, p_lesson: t.id, p_paths: paths, p_hashes: photos.map(function (p) { return p.hash; }), p_claimed: claim });
       }).then(function (r) {
         if (r.error) throw r.error;
+        sb.rpc('student_set_tasks', { p_token: token, p_lesson: t.id, p_tasks: photos.map(function (p) { return p.task || null; }) }).then(function () {}, function () {});
         try { sentPaths.forEach(function (pth, i) { localStorage.setItem('pp_' + pth, photos[i].preview); }); } catch (e) {}
         var auto = r.data && r.data.status === 'auto';
         loadHome(function () {
