@@ -82,7 +82,12 @@ textarea{width:100%;min-height:90px;border:1.5px solid #C5CADB;border-radius:10p
 .xs-tm{background:#fff;color:#1E2A5A;font-weight:800;border-radius:99px;padding:5px 10px;font-size:14px}.xs-tm.end{background:#B42318;color:#fff}
 .xs-tabs{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;background:#fff;border-bottom:1px solid #E1E4EE;align-items:center}
 .xs-tabs>button{flex:none;border:1.5px solid #C5CADB;background:#fff;border-radius:99px;height:34px;padding:0 12px;font-weight:700;font-size:13px;color:#1A1F36}
-.xs-tabs>button.on{background:#1E2A5A;border-color:#1E2A5A;color:#fff}.xs-tabs>button.ok:not(.on){border-color:#1C7C4A;color:#1C7C4A}
+.xs-tabs>button.on{background:#1E2A5A;border-color:#1E2A5A;color:#fff}.xs-tabs>button.new:not(.on){border-color:#E08A00;color:#A0560B;background:#FFF6E5}.xs-tabs>button.new:not(.on)::after{content:' •';color:#E08A00}
+.xs-pg{margin:0 10px 6px;padding:7px 10px;border-radius:10px;background:#FFF6E5;border:1px solid #F3C979;color:#7A4A00;font-size:13px;line-height:1.4}
+.xs-ah button.xs-next{background:#E08A00!important}
+.xs-warn{margin:0 10px 8px;padding:10px 12px;border-radius:12px;background:#FDECEC;border:1.5px solid #E8A29C;color:#8A1C14;font-size:14px;line-height:1.5}.xs-warn>b{display:block;font-size:15px;margin-bottom:2px}
+.xs-wb{display:flex;gap:8px;margin-top:8px}.xs-wb button{flex:1;height:40px;border-radius:10px;font-weight:800;font-size:14px;border:1.5px solid #B42318;background:#fff;color:#B42318}.xs-wb button#xsFix{background:#14805A;border-color:#14805A;color:#fff}
+.xs-q.miss i{color:#B42318}.xs-q.miss{background:#FDECEC;border-radius:8px}.xs-tabs>button.ok:not(.on){border-color:#1C7C4A;color:#1C7C4A}
 .xs-z{margin-left:auto;display:flex;gap:4px;flex:none}.xs-z button{width:34px;height:34px;border-radius:9px;border:1.5px solid #C5CADB;background:#fff;font-size:18px;font-weight:800}
 .xs-view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;min-height:0}.xs-view>img{display:block;max-width:none}
 .xs-draw{padding:12px;display:flex;flex-direction:column;gap:10px}.xs-tip{background:#FFF6E0;color:#7A4E00;border-radius:10px;padding:8px 10px;font-size:13px}
@@ -1453,7 +1458,7 @@ main{padding-bottom:96px!important}
   // ---------- ШАЛГАЛТЫН ДЭЛГЭЦ: том хуудас + жижиг хариулт ----------
   function examSplit(o) {
     // o: { title, files[], n, labels[], until, draw[], onBack, onSubmit(ans, photos, btn, err) }
-    var ans = o.ans || {}, cur = 0, zoom = 1, big = false, ph = {}, leftMs = o.left || function () { return new Date(o.until) - Date.now(); }, files = (o.files || []).filter(function (u) { return !/\.pdf(\?|$)/i.test(u); }), pdfs = (o.files || []).filter(function (u) { return /\.pdf(\?|$)/i.test(u); });
+    var ans = o.ans || {}, cur = 0, zoom = 1, big = false, ph = {}, seen = { 0: 1 }, warn = false, leftMs = o.left || function () { return new Date(o.until) - Date.now(); }, files = (o.files || []).filter(function (u) { return !/\.pdf(\?|$)/i.test(u); }), pdfs = (o.files || []).filter(function (u) { return /\.pdf(\?|$)/i.test(u); });
     var draw = o.draw || [], tabs = files.map(function (_, i) { return { k: 'p' + i, t: 'Хуудас ' + (i + 1) }; }).concat(draw.map(function (_, i) { return { k: 'd' + i, t: '✏️ Зураг ' + (i + 1) }; }));
     if (!tabs.length && pdfs.length) tabs.push({ k: 'pdf', t: 'PDF' });
     var ov = document.createElement('div'); ov.className = 'xs'; document.body.appendChild(ov); document.body.style.overflow = 'hidden';
@@ -1469,18 +1474,29 @@ main{padding-bottom:96px!important}
         '<div class="xs-ph">' + my.map(function (p, j) { return '<div><img alt="" src="' + p.url + '"><button type="button" data-phx="' + j + '" aria-label="Хасах">✕</button></div>'; }).join('') +
         (my.length < 3 ? '<label class="xs-cam">📷 Зураг авах<input type="file" accept="image/*" capture="environment" data-phin hidden></label><label class="xs-cam">🖼 Цомгоос<input type="file" accept="image/*" data-phin hidden></label>' : '') + '</div></div>';
     }
+    function allSeen() { for (var i = 0; i < tabs.length; i++) if (!seen[i]) return false; return true; }
+    function missing() { var m = []; for (var i = 0; i < o.n; i++) if (ans[i] == null) m.push(i + 1); return { q: m, d: draw.map(function (_, i) { return (ph[i] || []).length ? 0 : i + 1; }).filter(Boolean) }; }
+    function warnHtml() { var m = missing(); if (!m.q.length && !m.d.length) return '';
+      return '<div class="xs-warn"><b>⚠️ Шалгалт дутуу байна!</b>' + (m.q.length ? '<div>Хариулаагүй асуулт (' + m.q.length + '): <b>' + m.q.join(', ') + '</b></div>' : '') + (m.d.length ? '<div>Зураг оруулаагүй даалгавар: <b>' + m.d.map(function (x) { return '✏️ Зураг ' + x; }).join(', ') + '</b></div>' : '') +
+        '<div class="xs-wb"><button type="button" id="xsFix">← Буцаж нөхөх</button><button type="button" id="xsForce">Дутуу ч илгээх</button></div></div>'; }
+    function submit(b) { var err = ov.querySelector('#xsErr'); b.disabled = true; b.textContent = 'Илгээж байна…'; o.onSubmit(ans, ph, b, err, close); }
     function render() {
       var nA = Object.keys(ans).length, isPage = tabs[cur] && tabs[cur].k[0] === 'p';
       ov.innerHTML = '<div class="xs-top"><button type="button" id="xsBack">← Гарах</button><b>' + esc(o.title) + '</b>' + (o.until || o.left ? '<span class="xs-tm" id="xsTm"></span>' : '') + '</div>' +
-        '<div class="xs-tabs">' + tabs.map(function (t, i) { return '<button type="button" data-tab="' + i + '" class="' + (i === cur ? 'on' : '') + (t.k[0] === 'd' && (ph[+t.k.slice(1)] || []).length ? ' ok' : '') + '">' + t.t + '</button>'; }).join('') + (isPage ? '<span class="xs-z"><button type="button" data-zz="-1" aria-label="Жижигрүүлэх">−</button><button type="button" data-zz="1" aria-label="Томруулах">+</button></span>' : '') + '</div>' +
+        '<div class="xs-tabs">' + tabs.map(function (t, i) { return '<button type="button" data-tab="' + i + '" class="' + (i === cur ? 'on' : '') + (seen[i] ? '' : ' new') + (t.k[0] === 'd' && (ph[+t.k.slice(1)] || []).length ? ' ok' : '') + '">' + t.t + '</button>'; }).join('') + (isPage ? '<span class="xs-z"><button type="button" data-zz="-1" aria-label="Жижигрүүлэх">−</button><button type="button" data-zz="1" aria-label="Томруулах">+</button></span>' : '') + '</div>' +
         '<div class="xs-view" id="xsView">' + viewHtml() + '</div>' +
-        '<div class="xs-ans' + (big ? ' big' : '') + '"><div class="xs-ah"><b>Хариулт</b><span>' + nA + ' / ' + o.n + '</span>' + (draw.length ? '<span>· 📷 ' + draw.filter(function (_, i) { return (ph[i] || []).length; }).length + '/' + draw.length + '</span>' : '') + '<button type="button" class="xs-big" id="xsBig">' + (big ? '▼ Хураах' : '▲ Дэлгэх') + '</button><button type="button" id="xsFin">Илгээх</button></div><div class="err" id="xsErr"></div>' +
-        '<div class="xs-grid">' + Array.apply(null, { length: o.n }).map(function (_, i) { return '<div class="xs-q' + (ans[i] != null ? ' done' : '') + '" data-row="' + i + '"><i>' + (i + 1) + '</i>' + o.labels.map(function (l, j) { return '<button type="button" data-q="' + i + '" data-o="' + j + '" class="' + (ans[i] === j ? 'on' : '') + '">' + l + '</button>'; }).join('') + '</div>'; }).join('') + '</div></div>';
+        '<div class="xs-ans' + (big ? ' big' : '') + '"><div class="xs-ah"><b>Хариулт</b><span>' + nA + ' / ' + o.n + '</span>' + (draw.length ? '<span>· 📷 ' + draw.filter(function (_, i) { return (ph[i] || []).length; }).length + '/' + draw.length + '</span>' : '') + '<button type="button" class="xs-big" id="xsBig">' + (big ? '▼ Хураах' : '▲ Дэлгэх') + '</button>' + (allSeen() ? '<button type="button" id="xsFin">Илгээх</button>' : '<button type="button" id="xsNext" class="xs-next">Дараах хуудас →</button>') + '</div>' +
+        (allSeen() ? '' : '<div class="xs-pg">📄 Энэ шалгалт <b>' + tabs.length + ' хуудастай</b>. Үлдсэн ' + (tabs.length - Object.keys(seen).length) + ' хуудсыг үзэж ажилласны дараа <b>Илгээх</b> товч гарна.</div>') +
+        (warn ? warnHtml() : '') + '<div class="err" id="xsErr"></div>' +
+        '<div class="xs-grid">' + Array.apply(null, { length: o.n }).map(function (_, i) { return '<div class="xs-q' + (ans[i] != null ? ' done' : warn ? ' miss' : '') + '" data-row="' + i + '"><i>' + (i + 1) + '</i>' + o.labels.map(function (l, j) { return '<button type="button" data-q="' + i + '" data-o="' + j + '" class="' + (ans[i] === j ? 'on' : '') + '">' + l + '</button>'; }).join('') + '</div>'; }).join('') + '</div></div>';
       bind();
     }
     function bind() {
       ov.querySelector('#xsBack').onclick = function () { var b = this; if (o.keep) { close(); o.onBack(); return; } if (!b.dataset.sure && (Object.keys(ans).length || Object.keys(ph).length)) { b.dataset.sure = 1; b.textContent = 'Гарах уу? Хариулт устна'; return; } close(); o.onBack(); };
-      ov.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.tab; render(); ov.querySelector('#xsView').scrollTop = 0; }; });
+      ov.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { cur = +b.dataset.tab; seen[cur] = 1; render(); ov.querySelector('#xsView').scrollTop = 0; }; });
+      var nxB = ov.querySelector('#xsNext'); if (nxB) nxB.onclick = function () { var k = -1; for (var i = 1; i <= tabs.length; i++) { var j = (cur + i) % tabs.length; if (!seen[j]) { k = j; break; } } if (k < 0) return; cur = k; seen[k] = 1; render(); ov.querySelector('#xsView').scrollTop = 0; if (allSeen()) toast('✓ Бүх хуудсыг үзлээ. Шалгаад Илгээх товчийг дарна уу'); };
+      var fxB = ov.querySelector('#xsFix'); if (fxB) fxB.onclick = function () { var m = missing(); warn = false; if (m.q.length) { big = true; render(); var r = ov.querySelector('.xs-q[data-row="' + (m.q[0] - 1) + '"]'), g = ov.querySelector('.xs-grid'); if (r && g) r.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else { for (var i = 0; i < tabs.length; i++) if (tabs[i].k === 'd' + (m.d[0] - 1)) cur = i; render(); } };
+      var foB = ov.querySelector('#xsForce'); if (foB) foB.onclick = function () { submit(this); };
       ov.querySelectorAll('[data-zz]').forEach(function (b) { b.onclick = function () { zoom = Math.max(1, Math.min(3, zoom + 0.5 * +b.dataset.zz)); var im = ov.querySelector('#xsView>img'); if (im) { im.style.width = (zoom * 100) + '%'; im.classList.toggle('zin', zoom > 1); } }; });
       var pim = ov.querySelector('#xsView>img');
       if (pim) pim.onclick = function (e) {
@@ -1490,16 +1506,13 @@ main{padding-bottom:96px!important}
         v.scrollLeft = fx * pim.offsetWidth - (e.clientX - vr.left); v.scrollTop = fy * pim.offsetHeight - (e.clientY - vr.top);
       };
       ov.querySelector('#xsBig').onclick = function () { big = !big; ov.querySelector('.xs-ans').classList.toggle('big', big); this.textContent = big ? '▼ Хураах' : '▲ Дэлгэх'; };
-      ov.querySelectorAll('.xs-grid [data-q]').forEach(function (b) { b.onclick = function () { ans[b.dataset.q] = +b.dataset.o; ov.querySelectorAll('.xs-grid [data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); b.parentNode.classList.add('done'); var nx = ov.querySelector('.xs-q[data-row="' + (+b.dataset.q + 1) + '"]'), g = ov.querySelector('.xs-grid'); if (nx && g && nx.offsetTop + nx.offsetHeight > g.scrollTop + g.clientHeight) g.scrollTo({ top: nx.offsetTop - g.clientHeight + nx.offsetHeight + 8, behavior: 'smooth' }); ov.querySelector('.xs-ah span').textContent = Object.keys(ans).length + ' / ' + o.n; if (o.onPick) o.onPick(ans); }; });
+      ov.querySelectorAll('.xs-grid [data-q]').forEach(function (b) { b.onclick = function () { ans[b.dataset.q] = +b.dataset.o; ov.querySelectorAll('.xs-grid [data-q="' + b.dataset.q + '"]').forEach(function (x) { x.classList.toggle('on', x === b); }); b.parentNode.classList.add('done'); b.parentNode.classList.remove('miss'); var nx = ov.querySelector('.xs-q[data-row="' + (+b.dataset.q + 1) + '"]'), g = ov.querySelector('.xs-grid'); if (nx && g && nx.offsetTop + nx.offsetHeight > g.scrollTop + g.clientHeight) g.scrollTo({ top: nx.offsetTop - g.clientHeight + nx.offsetHeight + 8, behavior: 'smooth' }); ov.querySelector('.xs-ah span').textContent = Object.keys(ans).length + ' / ' + o.n; if (o.onPick) o.onPick(ans); }; });
       ov.querySelectorAll('[data-phin]').forEach(function (inp) { inp.onchange = function () { var f = this.files[0]; if (!f) return; var i = +tabs[cur].k.slice(1); shrinkPh(f).then(function (p) { if (!p) return; (ph[i] = ph[i] || []).push(p); render(); }); }; });
       ov.querySelectorAll('[data-phx]').forEach(function (b) { b.onclick = function () { var i = +tabs[cur].k.slice(1); ph[i].splice(+b.dataset.phx, 1); if (!ph[i].length) delete ph[i]; render(); }; });
-      ov.querySelector('#xsFin').onclick = function () {
-        var err = ov.querySelector('#xsErr'), b = this, miss = [];
-        for (var i = 0; i < o.n; i++) if (ans[i] == null) miss.push(i + 1);
-        var dm = draw.map(function (_, i) { return (ph[i] || []).length ? 0 : i + 1; }).filter(Boolean);
-        if ((miss.length || dm.length) && !b.dataset.sure) { b.dataset.sure = 1; err.textContent = (miss.length ? 'Хариулаагүй: ' + miss.join(', ') + '. ' : '') + (dm.length ? 'Зураг илгээгээгүй: ' + dm.join(', ') + '. ' : '') + 'Ингээд илгээх бол дахин дарна.'; return; }
-        b.disabled = true; b.textContent = 'Илгээж байна…';
-        o.onSubmit(ans, ph, b, err, close);
+      var fnB = ov.querySelector('#xsFin'); if (fnB) fnB.onclick = function () {
+        var m = missing();
+        if (m.q.length || m.d.length) { warn = true; big = true; render(); var w = ov.querySelector('.xs-warn'); if (w) w.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+        submit(this);
       };
       if (o.until || o.left) { var tm = ov.querySelector('#xsTm'), tick = function () { if (!document.body.contains(tm)) return; var ms = leftMs(); if (ms <= 0) { tm.textContent = '⏰ Дууслаа'; tm.className = 'xs-tm end'; if (o.onTimeUp && !ov._up) { ov._up = 1; o.onTimeUp(); } return; } tm.textContent = '⏱ ' + Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0'); if (ms < 300000) tm.className = 'xs-tm end'; clearTimeout(ov._t); ov._t = setTimeout(tick, 1000); }; tick(); }
     }
