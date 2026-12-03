@@ -40,7 +40,7 @@ textarea{height:auto;min-height:120px;padding:10px 12px;resize:vertical;width:10
 .pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
 .p-red{background:#FDECEA;color:#A12A1E}.p-green{background:#E3F4EA;color:#1C6B40}.p-blue{background:#EEF1FA;color:#2747B8}.p-amber{background:#FFF3E5;color:#8A4B0B}
 .lbadge{position:absolute;left:6px;top:6px;background:#B42318;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;pointer-events:none;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.photos .pw{position:relative;flex:0 0 auto;scroll-snap-align:start}.pdel{position:absolute;left:6px;top:6px;z-index:2;min-width:34px;height:34px;border-radius:99px;border:0;background:rgba(192,57,78,.92);color:#fff;font-size:15px;font-weight:700;padding:0 9px;font-family:inherit}.tkb{position:absolute;right:6px;top:6px;background:#2747B8;color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 8px;pointer-events:none;z-index:1}
+.bulk{background:#F4F6FB;border-radius:12px;padding:10px 12px}.bulk summary{font-weight:700;cursor:pointer}.bk-t{width:100%;min-height:120px;font-size:14px}.bk-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr);gap:6px 10px;align-items:center;border-top:1px solid #E1E4EE;padding:7px 0}.bk-r select{height:38px;font-size:14px}.bk-v{font-size:14px;font-weight:700}.bk-bad{color:#B42318}.bk-ok{color:#14805A}.photos .pw{position:relative;flex:0 0 auto;scroll-snap-align:start}.pdel{position:absolute;left:6px;top:6px;z-index:2;min-width:34px;height:34px;border-radius:99px;border:0;background:rgba(192,57,78,.92);color:#fff;font-size:15px;font-weight:700;padding:0 9px;font-family:inherit}.tkb{position:absolute;right:6px;top:6px;background:#2747B8;color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 8px;pointer-events:none;z-index:1}
 .photos{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;min-height:150px}
 .photos img{flex:0 0 auto;width:118px;height:150px;object-fit:cover;border-radius:8px;border:1px solid #C5CADB;cursor:zoom-in;scroll-snap-align:start;background:#E9ECF6}
 .zx{position:fixed;top:14px;right:14px;height:48px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:#1A1F36;font-size:16px;font-weight:700;cursor:pointer;z-index:32;box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -1197,7 +1197,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           var cfg = r[19].data, bm = r[20].data || [], TPL = (cfg && cfg.template) || '{нэр} минь, төрсөн өдрийн баярын мэнд хүргэе! 🎂\n\nЭнэ дэлхий дээр чам шиг хүн өөр хэн ч байхгүй. Чиний инээд, чиний бодол, чиний зүрх сэтгэл — бүгд цор ганц, хэзээ ч дахин давтагдашгүй эрдэнэ.\n\nМанай анги бол олон өнгөтэй нэг том зураг шиг. Өнгө бүр өөрийн байрандаа гэрэлтэж байж л зураг бүтэн болдог. Чи бол тэр зургийн хэнээр ч орлуулж болохгүй өнгө — чамгүйгээр манай анги дутуу.\n\nӨөрийнхөө үнэ цэнийг үргэлж санаж яваарай. Чи бидэнд хэрэгтэй, чи онцгой, чи хайрлагдаж байна. Шинэ насандаа эрүүл энх, аз жаргалтай байж, мөрөөдөл болгоноо биелүүлээрэй.\n\nБагш нь чамаараа үргэлж бахархаж явна. 🌟';
           var nB = kids.filter(function (k) { return k.birthday; }).length;
           html += '<div class="card"><h2>💐 Таны баярын захиа</h2><div class="muted" style="font-size:12.5px">Хүүхэд төрсөн өдрөө платформ нээхэд солиут буудаж, энэ захиа таны нэрээр автоматаар гарна. <b>{нэр}</b> гэсэн газар хүүхдийн нэр орно.</div><textarea id="bdTpl" maxlength="1000" style="min-height:110px">' + esc(TPL) + '</textarea><button class="btn" id="bdTs">Хадгалах</button></div>' +
-            '<div class="card"><div class="row between"><h2>🎂 Сурагчдын төрсөн өдөр</h2><span class="pill ' + (nB === kids.length ? 'p-green' : 'p-amber') + '">' + nB + ' / ' + kids.length + '</span></div><div class="muted" style="font-size:12.5px">Огноо сонгоход шууд хадгалагдана.</div>' +
+            '<div class="card"><div class="row between"><h2>🎂 Сурагчдын төрсөн өдөр</h2><span class="pill ' + (nB === kids.length ? 'p-green' : 'p-amber') + '">' + nB + ' / ' + kids.length + '</span></div><div class="muted" style="font-size:12.5px">Огноо сонгоход шууд хадгалагдана.</div><details class="bulk"><summary>📋 Бөөнөөр хуулж оруулах (нэр + төрсөн он сар)</summary><div id="bulkB"></div></details>' +
             kids.map(function (k) { return '<div class="hr-at"><span class="hr-nm">' + esc(k.name) + '</span><input type="date" data-bd="' + k.id + '" value="' + (k.birthday || '') + '" style="width:auto;height:40px"></div>'; }).join('') + '</div>' +
             '<div class="card"><h2>💌 Ангийнхны бичсэн мэнд</h2><div class="muted" style="font-size:12.5px">Сүүлийн 30 хоног. Зохисгүй бичлэг байвал устгана уу.</div>' +
             (bm.length ? bm.map(function (m) { return '<div class="hr-msg"><div class="row between"><span><b>' + nm(m.from_id) + '</b> → <b>' + nm(m.to_id) + '</b></span><button class="link" data-bmdel="' + m.id + '" style="font-size:12px;color:#B42318">Устгах</button></div><div>' + esc(m.body) + '</div></div>'; }).join('') : '<div class="muted">Одоогоор алга</div>') + '</div>';
@@ -1219,7 +1219,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           var nFill = kids.filter(function (k) { var c = ct[k.id]; return c && (tel(c.father) || tel(c.mother) || tel(c.self)); }).length;
           html += '<div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2>📞 Эцэг эх, сурагчийн утас</h2><span class="pill p-blue">' + nFill + ' / ' + kids.length + ' бөглөсөн</span></div>' +
             '<div class="muted">🔒 Зөвхөн танд харагдана. Нүдэнд бичээд гарахад автоматаар хадгалагдана. Ирээгүй сурагчийн хажууд залгах товч болж гарна.</div>' +
-            '<input type="text" id="ctQ" placeholder="🔍 Нэрээр хайх"></div>' +
+            '<details class="bulk"><summary>📋 Бөөнөөр хуулж оруулах (нэр + дугаар)</summary><div id="bulkC"></div></details><input type="text" id="ctQ" placeholder="🔍 Нэрээр хайх"></div>' +
             '<div class="hr-cts">' + kids.map(function (k) { var c = ct[k.id] || {}; return '<div class="card hr-ct" data-ctn="' + esc(k.name.toLowerCase()) + '"><b>' + esc(k.name) + '</b><div class="hr-ctg">' +
               [['father', 'Аав'], ['mother', 'Ээж'], ['self', 'Сурагч']].map(function (x) { return '<label><span>' + x[1] + '</span><span class="hr-ctin"><input type="tel" inputmode="tel" maxlength="20" placeholder="Дугаар" data-ct="' + k.id + '" data-cf="' + x[0] + '" value="' + esc(c[x[0]] || '') + '">' + (tel(c[x[0]]) ? '<a href="tel:' + tel(c[x[0]]) + '" aria-label="Залгах">📞</a>' : '') + '</span></label>'; }).join('') + '</div></div>'; }).join('') + '</div>';
         } else {
@@ -1270,6 +1270,75 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
         app.querySelectorAll('[data-api]').forEach(function (im) { sb.storage.from('hr-act').createSignedUrl(im.dataset.api, 3600).then(function (x) { if (!x.data) return; im.src = x.data.signedUrl; var a = im.parentNode; if (a) a.href = x.data.signedUrl; }); });
         app.querySelectorAll('[data-acdel]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Устгах уу?'; return; } var A = (r[18].data || []).filter(function (x) { return x.id === b.dataset.acdel; })[0]; sb.from('hr_acts').delete().eq('id', b.dataset.acdel).then(function (x) { if (fail(x)) return; if (A && A.photos && A.photos.length) sb.storage.from('hr-act').remove(A.photos); showHomeroom(); }); }; });
         app.querySelectorAll('[data-bd]').forEach(function (i) { i.onchange = function () { sb.from('students').update({ birthday: i.value || null }).eq('id', i.dataset.bd).then(function (x) { if (!fail(x)) { byId[i.dataset.bd].birthday = i.value || null; toast('✓ Хадгалагдлаа'); } }); }; });
+        // ---- Бөөнөөр хуулж оруулах (төрсөн өдөр / утас) ----
+        var bkN = function (v) { return String(v || '').toLowerCase().replace(/[^а-яөүёa-z0-9]/g, ''); };
+        var bkS = function (v) { return String(v || '').replace(/^\s*[А-ЯӨҮЁа-яөүё]{1,2}[.\s]+(?=\S)/, ''); };
+        var bkMatch = function (raw) {
+          var a = bkN(raw), b = bkN(bkS(raw)), w = String(raw).trim().split(/\s+/), g = bkN(w[w.length - 1]), hit = [];
+          var uniq = function (f) { var r = kids.filter(f); return r.length === 1 ? r[0] : null; };
+          return uniq(function (k) { return bkN(k.name) === a || bkN(bkS(k.name)) === a || bkN(k.name) === b || bkN(bkS(k.name)) === b; })
+            || (w.length > 1 && g.length > 2 ? uniq(function (k) { return bkN(bkS(k.name)) === g; }) : null)
+            || (b.length > 3 ? uniq(function (k) { var kk = bkN(bkS(k.name)); return kk.indexOf(b) >= 0 || b.indexOf(kk) >= 0; }) : null);
+        };
+        var bkDate = function (line) {
+          var m, y, mo, d, rest;
+          if ((m = line.match(/(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+          else if ((m = line.match(/(\d{1,2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{4})/))) { y = +m[3]; var a1 = +m[1], b1 = +m[2]; if (b1 > 12 && a1 <= 12) { mo = a1; d = b1; } else { d = a1; mo = b1; } }
+          else return null;
+          var dt = new Date(y, mo - 1, d); if (y < 1990 || y > 2030 || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+          rest = line.replace(m[0], ' ');
+          return { val: y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2), rest: rest };
+        };
+        var BKR = { father: 'Аав', mother: 'Ээж', self: 'Сурагч' };
+        var bkPhones = function (line, def) {
+          var re = /(?:\+?976[\s-]*)?(\d{4})[\s-]?(\d{4})(?!\d)/g, m, found = [], last = 0, out = {}, order = [def].concat(['father', 'mother', 'self'].filter(function (x) { return x !== def; })), used = {};
+          var roleOf = function (t) { t = t.toLowerCase(); return /аав|father|эцэг/.test(t) ? 'father' : /ээж|mother|эх/.test(t) ? 'mother' : /сурагч|хүүхэд|self/.test(t) ? 'self' : null; };
+          var nameEnd = line.length;
+          while ((m = re.exec(line))) { found.push({ num: m[1] + m[2], pre: line.slice(last, m.index), at: m.index }); last = re.lastIndex; }
+          if (!found.length) return null;
+          found.forEach(function (f) { var r = roleOf(f.pre.split(/[,;\t]/).pop()); if (r && !used[r]) { out[r] = f.num; used[r] = 1; f.done = 1; } });
+          found.forEach(function (f) { if (f.done) return; var r = order.filter(function (x) { return !used[x]; })[0]; if (r) { out[r] = f.num; used[r] = 1; } });
+          var nm = line.slice(0, found[0].at).replace(/(аав|ээж|сурагч|father|mother|утас|дугаар)\s*[:\-]?/ig, ' ');
+          return { vals: out, rest: nm };
+        };
+        var bulkInit = function (kind, host) {
+          if (!host) return;
+          host.innerHTML = '<div class="muted" style="font-size:12.5px;margin:6px 0">Excel / Google Sheet-ээс нэр' + (kind === 'bd' ? ' болон төрсөн он сарыг' : ' болон дугаарыг') + ' хуулаад буулгана. Нэг мөрөнд нэг сурагч.' + (kind === 'bd' ? ' Жишээ: <b>Бат-Эрдэнэ 2012.03.15</b> эсвэл <b>15.03.2012</b>' : ' Жишээ: <b>Бат-Эрдэнэ 99112233</b> эсвэл <b>Бат-Эрдэнэ аав 99112233 ээж 88112233</b>') + '</div>' +
+            (kind === 'ct' ? '<label class="muted" style="font-size:13px">Тэмдэглэгээгүй дугаар хэнийх вэ? <select id="bkDef" style="width:auto;height:36px"><option value="father">Аав</option><option value="mother" selected>Ээж</option><option value="self">Сурагч</option></select></label>' : '') +
+            '<textarea class="bk-t" placeholder="Нэр ' + (kind === 'bd' ? '2012.03.15' : '99112233') + '"></textarea><button class="btn" type="button" data-bkgo style="margin-top:6px">Шалгах</button><div data-bkprev></div>';
+          var ta = host.querySelector('textarea'), prev = host.querySelector('[data-bkprev]');
+          host.querySelector('[data-bkgo]').onclick = function () {
+            var def = (host.querySelector('#bkDef') || {}).value || 'mother', rows = [], skipped = [];
+            ta.value.split(/\r?\n/).forEach(function (ln) {
+              ln = ln.replace(/\t/g, ' , ').trim(); if (!ln) return;
+              var r = kind === 'bd' ? bkDate(ln) : bkPhones(ln, def);
+              if (!r) { skipped.push(ln.slice(0, 40)); return; }
+              var nm = String(r.rest).replace(/[,;]+/g, ' ').replace(/^\s*\d{1,3}[.)]\s+/, '').replace(/\s+/g, ' ').trim();
+              if (!nm) { skipped.push(ln.slice(0, 40)); return; }
+              var k = bkMatch(nm); rows.push({ nm: nm, id: k ? k.id : '', vals: kind === 'bd' ? r.val : r.vals });
+            });
+            var opts = '<option value="">— сурагч сонгох —</option>' + kids.map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + '</option>'; }).join('');
+            var show = function (v) { return kind === 'bd' ? v : Object.keys(v).map(function (f) { return BKR[f] + ' ' + v[f]; }).join(' · '); };
+            prev.innerHTML = '<div style="margin:8px 0"><b class="bk-ok">' + rows.filter(function (x) { return x.id; }).length + '</b> таарсан · <b class="' + (rows.some(function (x) { return !x.id; }) ? 'bk-bad' : '') + '">' + rows.filter(function (x) { return !x.id; }).length + '</b> таараагүй' + (skipped.length ? ' · ' + skipped.length + ' мөр ' + (kind === 'bd' ? 'огноо' : 'дугаар') + 'гүй' : '') + '</div>' +
+              rows.map(function (x, i) { return '<div class="bk-r"><div><b>' + esc(x.nm) + '</b><div class="bk-v">' + esc(show(x.vals)) + '</div></div><select data-bki="' + i + '">' + opts.replace('value="' + x.id + '"', 'value="' + x.id + '" selected') + '</select></div>'; }).join('') +
+              (skipped.length ? '<div class="muted" style="font-size:12px">Алгассан: ' + skipped.map(esc).join(' · ') + '</div>' : '') +
+              (rows.length ? '<button class="btn green" type="button" data-bksave style="margin-top:8px">Хадгалах</button>' : '');
+            prev.querySelectorAll('[data-bki]').forEach(function (sel) { sel.onchange = function () { rows[+sel.dataset.bki].id = sel.value; }; });
+            var sv = prev.querySelector('[data-bksave]'); if (!sv) return;
+            sv.onclick = function () {
+              var pick = rows.filter(function (x) { return x.id; }); if (!pick.length) { toast('Сурагч сонгоогүй байна'); return; } sv.disabled = true;
+              if (kind === 'bd') {
+                Promise.all(pick.map(function (x) { return sb.from('students').update({ birthday: x.vals }).eq('id', x.id); })).then(function (res) {
+                  if (res.some(function (r) { return fail(r); })) { sv.disabled = false; return; } toast('✓ ' + pick.length + ' сурагчийн төрсөн өдөр хадгалагдлаа'); showHomeroom();
+                });
+              } else {
+                var by = {}; pick.forEach(function (x) { var c = by[x.id] = by[x.id] || Object.assign({ student_id: x.id }, { father: (ct[x.id] || {}).father || null, mother: (ct[x.id] || {}).mother || null, self: (ct[x.id] || {}).self || null }); Object.keys(x.vals).forEach(function (f) { c[f] = x.vals[f]; }); c.updated_at = new Date().toISOString(); });
+                sb.from('hr_contacts').upsert(Object.keys(by).map(function (id) { return by[id]; })).then(function (r) { if (fail(r)) { sv.disabled = false; return; } toast('✓ ' + pick.length + ' сурагчийн дугаар хадгалагдлаа'); showHomeroom(); });
+              }
+            };
+          };
+        };
+        bulkInit('bd', q('#bulkB')); bulkInit('ct', q('#bulkC'));
         var bdTs = q('#bdTs'); if (bdTs) bdTs.onclick = function () { var t = q('#bdTpl').value.trim(); if (!t) return; sb.from('hr_bday_cfg').upsert({ class_id: hc.id, template: t }).then(function (x) { if (!fail(x)) toast('✓ Захиа хадгалагдлаа'); }); };
         app.querySelectorAll('[data-bmdel]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Устгах уу?'; return; } sb.from('hr_bday_msgs').delete().eq('id', b.dataset.bmdel).then(function (x) { if (!fail(x)) showHomeroom(); }); }; });
         app.querySelectorAll('[data-abp]').forEach(function (b) { b.onclick = function () { var id = b.dataset.abp, c = ct[id] || {}, ov = document.createElement('div'); ov.className = 'rd-ov';
