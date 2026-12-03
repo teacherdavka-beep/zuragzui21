@@ -922,7 +922,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       return;
     }
     if (!hrDay) hrDay = hrToday();
-    var SUBS = [['board', 'Самбар'], ['att', 'Ирц'], ['notes', 'Тэмдэглэл'], ['roster', 'Сурагчид'], ['lead', 'Дарга нар']], SUBX = { check: 'Үзлэг', viol: 'Зөрчил', contacts: 'Утас', bday: 'Төрсөн өдөр', tt: 'Хуваарь, багш нар' };
+    var SUBS = [['board', 'Самбар'], ['att', 'Ирц'], ['notes', 'Тэмдэглэл'], ['roster', 'Сурагчид'], ['lead', 'Дарга нар'], ['parents', 'Эцэг эх']], SUBX = { check: 'Үзлэг', viol: 'Зөрчил', contacts: 'Утас', bday: 'Төрсөн өдөр', tt: 'Хуваарь, багш нар' };
     var head = '<div class="row between" style="flex-wrap:wrap;gap:8px"><h1 class="hm-hi" style="font-size:22px;margin:0">🏠 Даасан анги · ' + esc(hc.name) + '</h1></div>' +
       '<div class="row hr-sub" style="gap:6px;overflow-x:auto;flex-wrap:nowrap">' + SUBS.map(function (s) { return '<button class="chip' + (hrSub === s[0] ? ' on' : '') + '" data-hrs="' + s[0] + '">' + s[1] + '</button>'; }).join('') + (SUBX[hrSub] ? '<button class="chip on">' + SUBX[hrSub] + '</button>' : '') + '</div>';
     app.innerHTML = head + '<div class="muted">Ачаалж байна…</div>';
@@ -1222,11 +1222,13 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
             '<textarea id="rsAdd" placeholder="Б.Тэмүүлэн&#10;Г.Номин"></textarea><button class="btn" id="rsAddB">Нэмэх</button></div>' +
             '<div class="card"><div class="row between"><h2>' + esc(hc.name) + ' · ' + kids.length + ' сурагч</h2></div><div class="muted">Нэрийг дарж засна, гарахад хадгалагдана. «Хасах» дарвал дахин баталгаажуулна. Хассан сурагчийн өмнөх дүн, ирц архивт үлдэнэ.</div>' +
             kids.map(function (k, i) { return '<div class="hr-rs"><span class="hr-rsn">' + (i + 1) + '</span><input type="text" data-rn="' + k.id + '" value="' + esc(k.name) + '" maxlength="60"><select class="hr-rss" data-rsl="' + k.id + '" title="Салаа"><option value="">С—</option>' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<option value="' + n + '"' + (k.hr_salaa === n ? ' selected' : '') + '>С' + n + '</option>'; }).join('') + '</select><span class="muted hr-rsc">' + esc(k.code) + '</span><button type="button" class="btn red" data-rdel="' + k.id + '" data-n="' + esc(k.name) + '">Хасах</button></div>'; }).join('') + '</div>';
+        } else if (hrSub === 'parents') {
+          html += '<div class="card"><h2>👪 Эцэг эхтэй харилцах</h2><div id="pinBox"></div></div>';
         } else if (hrSub === 'contacts') {
           var nFill = kids.filter(function (k) { var c = ct[k.id]; return c && (tel(c.father) || tel(c.mother) || tel(c.self)); }).length;
           html += '<div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2>📞 Эцэг эх, сурагчийн утас</h2><span class="pill p-blue">' + nFill + ' / ' + kids.length + ' бөглөсөн</span></div>' +
             '<div class="muted">🔒 Зөвхөн танд харагдана. Нүдэнд бичээд гарахад автоматаар хадгалагдана. Ирээгүй сурагчийн хажууд залгах товч болж гарна.</div>' +
-            '<details class="bulk"><summary>📋 Бөөнөөр хуулж оруулах (нэр + дугаар)</summary><div id="bulkC"></div></details><details class="bulk"><summary>👪 Эцэг эхийн нэвтрэлт</summary><div id="pinBox"></div></details><input type="text" id="ctQ" placeholder="🔍 Нэрээр хайх"></div>' +
+            '<details class="bulk"><summary>📋 Бөөнөөр хуулж оруулах (нэр + дугаар)</summary><div id="bulkC"></div></details><input type="text" id="ctQ" placeholder="🔍 Нэрээр хайх"></div>' +
             '<div class="hr-cts">' + kids.map(function (k) { var c = ct[k.id] || {}; return '<div class="card hr-ct" data-ctn="' + esc(k.name.toLowerCase()) + '"><b>' + esc(k.name) + '</b><div class="hr-ctg">' +
               [['father', 'Аав'], ['mother', 'Ээж'], ['self', 'Сурагч']].concat([['grandpa', 'Өвөө'], ['grandma', 'Эмээ'], ['brother', 'Ах'], ['sister', 'Эгч'], ['other', 'Бусад']].filter(function (x) { return c[x[0]]; })).map(function (x) { return '<label><span>' + x[1] + '</span><span class="hr-ctin"><input type="tel" inputmode="tel" maxlength="20" placeholder="Дугаар" data-ct="' + k.id + '" data-cf="' + x[0] + '" value="' + esc(c[x[0]] || '') + '">' + (tel(c[x[0]]) ? '<a href="tel:' + tel(c[x[0]]) + '" aria-label="Залгах">📞</a>' : '') + '</span></label>'; }).join('') + '</div></div>'; }).join('') + '</div>';
         } else {
