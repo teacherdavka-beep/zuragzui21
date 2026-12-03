@@ -375,7 +375,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
   var C = window.APP_CONFIG;
   var sb = window.supabase.createClient(C.url, C.key);
   var app = document.getElementById('app'), tabsEl = document.getElementById('tabs');
-  var me = null, T = { name: '', subject: '', school: '' }, isOwner = false, classes = [], tab = 'review';
+  var B = null, me = null, T = { name: '', subject: '', school: '' }, isOwner = false, classes = [], tab = 'review';
   var KIND = { no_notebook: 'Дэвтэргүй', no_supplies: 'Хэрэглэгдэхүүнгүй', phone: 'Утас', sleep: 'Унтсан', talk: 'Ярьсан', disrupt: 'Саад', late: 'Хоцорсон' };
   var STUDENT_URL = new URL('index.html', location.href).href;
 
@@ -400,12 +400,12 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       '<div class="au-err" id="msg">' + esc(msg || '') + '</div>' +
       '<button class="au-go" id="in">Нэвтрэх</button>' +
       '<div class="au-help">PIN-ээ мартсан бол платформын эзэнд хэлээрэй.<br><a href="#" id="sw">Имэйлээр нэвтрэх</a></div>' +
-      '<div class="au-new" id="regHint" style="margin-top:10px">Шинэ багш уу? Эхлээд бүртгүүлнэ үү.</div><details id="reg"><summary>✨ Анх удаа бүртгүүлэх</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
+      '<div class="au-new" id="regHint" style="margin-top:10px">Шинэ багш уу? Бүртгүүлээд <b>7 хоног үнэгүй</b> туршаарай.</div><details id="reg"><summary>✨ Анх удаа бүртгүүлэх</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' +
       '<div class="au-sub">Дээр утасны дугаараа бичээд, өөрөө санахад амар 6 оронтой PIN зохиож оруулна уу. Дараа нь доорхыг бөглөнө.</div>' +
       '<label for="rn">Нэр (жишээ: Г.Даваасүрэн)</label><input type="text" id="rn" autocomplete="name">' +
       '<label for="rs">Хичээл</label><input type="text" id="rs" placeholder="Зураг зүй">' +
       '<label for="rsc">Сургууль</label><input type="text" id="rsc" placeholder="21-р сургууль">' +
-      '<label for="ri">Урилгын код</label><input type="text" id="ri" autocomplete="off">' +
+      '<label for="ri">Урилгын код (байвал)</label><input type="text" id="ri" autocomplete="off">' +
       '<button class="au-ghost" id="up">Бүртгүүлэх</button></div></details></div></div>';
     var emailMode = false;
     q('#sw').onclick = function (e) {
@@ -434,7 +434,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       var d = { name: q('#rn').value.trim(), subject: q('#rs').value.trim(), school: q('#rsc').value.trim(), invite: q('#ri').value.trim() };
       if (phone().length !== 8) { q('#msg').textContent = 'Дээр утасны дугаараа 8 оронтойгоор бичнэ үү.'; return; }
       if (!/^\d{6}$/.test(q('#pin').value)) { q('#msg').textContent = 'Дээр 6 оронтой PIN зохиож бичнэ үү.'; return; }
-      if (!d.name || !d.subject || !d.invite) { q('#msg').textContent = 'Нэр, хичээл, урилгын кодоо бөглөнө үү.'; return; }
+      if (!d.name || !d.subject) { q('#msg').textContent = 'Нэр, хичээлээ бөглөнө үү.'; return; }
       var btn = this; btn.disabled = true;
       sb.rpc('register_teacher_phone', { p_phone: phone(), p_pin: q('#pin').value, p_name: d.name, p_subject: d.subject, p_school: d.school, p_invite: d.invite }).then(function (r) {
         var m = { pin: '111111, 123456 шиг хэт амархан PIN болохгүй. Өөр 6 оронтой тоо сонгоно уу.', phone: 'Утасны дугаар 8 оронтой байна.', name: 'Нэрээ бичнэ үү.',
@@ -466,11 +466,11 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
             '<label class="muted" for="an">Нэр (жишээ: Г.Даваасүрэн)</label><input type="text" id="an" value="' + esc(pend.name || '') + '">' +
             '<label class="muted" for="as">Хичээл</label><input type="text" id="as" value="' + esc(pend.subject || '') + '">' +
             '<label class="muted" for="asc">Сургууль</label><input type="text" id="asc" value="' + esc(pend.school || '') + '">' +
-            '<label class="muted" for="ai">Урилгын код</label><input type="text" id="ai" autocomplete="off" value="' + esc(pend.invite || '') + '">' +
+            '<label class="muted" for="ai">Урилгын код (байвал)</label><input type="text" id="ai" autocomplete="off" value="' + esc(pend.invite || '') + '">' +
             '<div class="muted" id="amsg" style="color:#B42318"></div><button class="btn" id="act">Идэвхжүүлэх</button><button class="btn ghost" id="lo">Гарах</button></div>';
           q('#act').onclick = function () {
             var d = { name: q('#an').value.trim(), subject: q('#as').value.trim(), school: q('#asc').value.trim(), invite: q('#ai').value.trim() };
-            if (!d.name || !d.subject || !d.invite) { q('#amsg').textContent = 'Нэр, хичээл, урилгын кодоо бөглөнө үү.'; return; }
+            if (!d.name || !d.subject) { q('#amsg').textContent = 'Нэр, хичээлээ бөглөнө үү.'; return; }
             sb.rpc('claim_teacher', { p_name: d.name, p_subject: d.subject, p_school: d.school, p_invite: d.invite }).then(function (c2) {
               if (c2.data === true) boot(); else q('#amsg').textContent = 'Урилгын код буруу эсвэл хэрэглэгдэж дууссан байна.';
             });
@@ -484,9 +484,10 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           document.getElementById('tTitle').textContent = (T.subject || 'EduSolveMN') + ' · ' + (T.name || '') + ' багшийн самбар';
           document.title = 'EduSolveMN · ' + (T.name || 'Багшийн хэсэг');
           cleanupPhotos();
-          sb.rpc('owner_overview').then(function (o) {
+          Promise.all([sb.rpc('owner_overview'), sb.rpc('my_billing')]).then(function (rr) {
+            var o = rr[0]; B = rr[1].data || null;
             isOwner = !!(o.data && o.data.owner);
-            loadClasses().then(function () { drawTabs(); go('home'); });
+            loadClasses().then(function () { drawTabs(); go(B && B.status === 'expired' ? 'billing' : 'home'); });
           });
         });
       });
@@ -513,10 +514,10 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
     });
   }
   function drawTabs() {
-    var TB = [['home', 'Нүүр'], ['review', 'Журнал'], ['library', 'Материалын сан'], ['exams', 'Шалгалт'], ['homeroom', 'Даасан анги'], ['feedback', 'Санал хүсэлт' + (fbUnseen ? ' (' + fbUnseen + ')' : '')]];
+    var TB = [['home', 'Нүүр'], ['review', 'Журнал'], ['library', 'Материалын сан'], ['exams', 'Шалгалт'], ['homeroom', 'Даасан анги'], ['feedback', 'Санал хүсэлт' + (fbUnseen ? ' (' + fbUnseen + ')' : '')], ['billing', 'Багц, төлбөр']];
     tabsEl.hidden = false; document.body.classList.remove('authm');
-    var NI = { home: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', review: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', library: '<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>', exams: '<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>', homeroom: '<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>', feedback: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>', out: '<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l-5-5 5-5M5 12h11"/>' };
-    var NS = { home: 'Нүүр', review: 'Журнал', library: 'Материал', exams: 'Шалгалт', homeroom: 'Анги', feedback: 'Санал', out: 'Гарах' };
+    var NI = { billing: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>', home: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', review: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', library: '<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>', exams: '<path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/>', homeroom: '<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>', feedback: '<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>', out: '<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l-5-5 5-5M5 12h11"/>' };
+    var NS = { home: 'Нүүр', review: 'Журнал', library: 'Материал', exams: 'Шалгалт', homeroom: 'Анги', feedback: 'Санал', billing: 'Багц', out: 'Гарах' };
     function nb(k, lab, on) { return '<button data-t="' + k + '" class="' + (on ? 'on' : '') + '" title="' + lab + '"><svg class="ni" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + NI[k] + '</svg><span class="nl">' + lab + '</span><span class="ns">' + NS[k] + '</span>' + (k === 'feedback' && fbUnseen ? '<em class="nbad">' + fbUnseen + '</em>' : '') + '</button>'; }
     tabsEl.innerHTML = TB.map(function (t) { return nb(t[0], t[1], t[0] === tab || (t[0] === 'feedback' && (tab === 'team' || tab === 'myfb'))); }).join('') + nb('out', 'Гарах', false);
     var rb = document.getElementById('railBrand'); if (rb) rb.innerHTML = T.logo_url ? '<img src="' + esc(T.logo_url) + '" alt="Лого" style="width:52px;height:52px;object-fit:contain;border-radius:12px;background:#fff;display:block;margin:0 auto 4px">' + esc(T.school ? (String(T.school).match(/\d+/) || [''])[0] + ' сургууль' : '') : '<b>' + esc((String(T.school || '').match(/\d+/) || ['21'])[0]) + '</b>сургууль';
@@ -1362,7 +1363,54 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
       });
     });
   }
-  function go(t) { tab = t; drawTabs(); fbSubnav(); ({ home: showHome, review: showReview, library: showLibrary, exams: showExams, homeroom: showHomeroom, feedback: showFeedback, team: showTeam, myfb: showMyFeedback })[t](); countFb(); }
+  var FEAT = { exams: 'exams', homeroom: 'homeroom' };
+  function bannerHtml() {
+    if (!B) return '';
+    if (B.status === 'trial') return '<div class="card" style="background:#EEF3FF;border:1px solid #C9D6FA;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>🎁 Туршилтын хугацаа: ' + B.days_left + ' хоног үлдсэн</b><div class="muted">Бүх боломж нээлттэй. Дууссаны дараа багц сонгоно уу.</div></div><button class="btn" data-gob="1">Багц сонгох</button></div>';
+    if (B.status === 'active' && B.days_left <= 7) return '<div class="card" style="background:#FFF6E5;border:1px solid #F3D9A0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>⏳ Багц ' + B.days_left + ' хоногийн дараа дуусна</b></div><button class="btn" data-gob="1">Сунгах</button></div>';
+    return '';
+  }
+  function go(t) {
+    if (B && t !== 'billing' && t !== 'myfb') { if (B.status === 'expired') { t = 'billing'; } else if (FEAT[t] && (B.features || []).indexOf(FEAT[t]) < 0) { toast('Энэ боломж таны багцад ороогүй байна. Багцаа ахиулна уу.'); t = 'billing'; } }
+    tab = t; drawTabs(); fbSubnav(); ({ billing: showBilling, home: showHome, review: showReview, library: showLibrary, exams: showExams, homeroom: showHomeroom, feedback: showFeedback, team: showTeam, myfb: showMyFeedback })[t](); countFb();
+    if (t === 'home' || t === 'review') { var bh = bannerHtml(); if (bh) { app.insertAdjacentHTML('afterbegin', bh); var gb = app.querySelector('[data-gob]'); if (gb) gb.onclick = function () { go('billing'); }; } } }
+
+  function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + '₮'; }
+  function showBilling() {
+    sb.rpc('my_billing').then(function (r) {
+      B = r.data || B; if (!B) { app.innerHTML = '<div class="card">Ачаалж чадсангүй.</div>'; return; }
+      var st = { trial: '🎁 Туршилт · ' + B.days_left + ' хоног үлдсэн', active: '✅ Идэвхтэй · ' + (B.plan === 'pro' ? 'Мэргэжлийн' : 'Үндсэн') + ' · ' + B.days_left + ' хоног үлдсэн', expired: '⛔ Хугацаа дууссан' }[B.status];
+      var bk = B.bank || {}, plans = B.plans || [], h = '<div class="card" style="max-width:640px"><h2>Багц, төлбөр</h2><div style="font-size:17px;font-weight:700;margin:6px 0">' + st + '</div>' +
+        (B.status === 'expired' ? '<div class="muted">Туршилт/багцын хугацаа дууссан. Доороос багц сонгоод төлбөрөө шилжүүлнэ үү. Таны өгөгдөл устахгүй.</div>' : '') +
+        (B.pending ? '<div class="muted" style="color:#B26A00;margin-top:6px">⏳ ' + B.pending + ' төлбөр баталгаажуулалт хүлээж байна.</div>' : '') + '</div>' +
+        '<div class="card" style="max-width:640px"><h2>1. Багц сонгох</h2><div class="row" style="gap:8px;flex-wrap:wrap" id="plList">' + plans.map(function (p, i) {
+          return '<button type="button" class="chip' + (i === plans.length - 1 ? ' on' : '') + '" data-pl="' + esc(p.code) + '" style="flex:1;min-width:200px;text-align:left;padding:12px;height:auto"><b>' + esc(p.name) + '</b> · ' + money(p.price_month) + '/сар<div class="muted" style="white-space:normal">' + esc(p.descr || '') + '</div></button>'; }).join('') + '</div>' +
+        '<label class="muted" for="bm">Хугацаа</label><select id="bm">' + [1, 3, 6, 12].map(function (m) { return '<option value="' + m + '">' + m + ' сар</option>'; }).join('') + '</select><div id="bsum" style="font-weight:700;font-size:18px;margin-top:6px"></div></div>' +
+        '<div class="card" style="max-width:640px"><h2>2. Шилжүүлэг хийх</h2><div style="line-height:1.7"><b>' + esc(bk.bank || '') + '</b><br>' + esc(bk.account || '') + '<br>' + esc(bk.holder || '') + '</div><div class="muted">' + esc(bk.note || '') + '</div></div>' +
+        '<div class="card" style="max-width:640px"><h2>3. Шилжүүлснээ мэдэгдэх</h2><label class="muted" for="bref">Гүйлгээний утга эсвэл ID, шилжүүлсэн нэр</label><input id="bref" maxlength="120" placeholder="жишээ: 99112233 / Бат"><div class="muted" id="bmsg" style="color:#B42318"></div><button class="btn" id="bsend">Төлбөр илгээх</button><div class="muted">Админ шалгаж баталгаажуулмагц багц идэвхжинэ (ихэвчлэн 24 цагийн дотор).</div></div>' +
+        (B.owner ? '<div id="ownPay"></div>' : '');
+      app.innerHTML = h;
+      var sel = plans.length ? plans[plans.length - 1].code : null;
+      var sum = function () { var p = plans.filter(function (x) { return x.code === sel; })[0]; q('#bsum').textContent = p ? 'Нийт: ' + money(p.price_month * +q('#bm').value) : ''; };
+      app.querySelectorAll('[data-pl]').forEach(function (b) { b.onclick = function () { sel = b.dataset.pl; app.querySelectorAll('[data-pl]').forEach(function (x) { x.classList.toggle('on', x === b); }); sum(); }; });
+      q('#bm').onchange = sum; sum();
+      q('#bsend').onclick = function () { var b = this, ref = q('#bref').value.trim(); if (!ref) { q('#bmsg').textContent = 'Гүйлгээний утга эсвэл нэрээ бичнэ үү.'; return; } b.disabled = true;
+        sb.rpc('request_payment', { p_plan: sel, p_months: +q('#bm').value, p_ref: ref }).then(function (x) { b.disabled = false; if (x.data === 'ok') { toast('✓ Илгээгдлээ. Баталгаажуулалт хүлээнэ үү'); showBilling(); } else q('#bmsg').textContent = x.data === 'many' ? 'Хүлээгдэж буй 3 төлбөр байна. Баталгаажихыг хүлээнэ үү.' : 'Илгээж чадсангүй. Дахин оролдоно уу.'; }); };
+      if (B.owner) ownerPay();
+    });
+  }
+  function ownerPay() {
+    sb.rpc('owner_payments').then(function (r) {
+      var L = r.data || [], bk = B.bank || {}, el = q('#ownPay'); if (!el) return;
+      el.innerHTML = '<div class="card" style="max-width:640px"><h2>👑 Төлбөр батлах (админ)</h2>' + (L.length ? L.map(function (x) { return '<div class="hr-li" style="flex-wrap:wrap;gap:6px"><span><b>' + esc(x.name) + '</b> ' + esc(x.phone || '') + ' · ' + esc(x.plan) + ' · ' + x.months + ' сар · <b>' + money(x.amount) + '</b><br><span class="muted">«' + esc(x.ref || '') + '» · ' + new Date(x.at).toLocaleDateString('mn-MN') + ' · ' + { pending: '⏳', approved: '✅', rejected: '❌' }[x.status] + '</span></span>' +
+        (x.status === 'pending' ? '<span style="display:flex;gap:6px"><button class="btn" data-ok="' + x.id + '">Батлах</button><button class="btn ghost" data-no="' + x.id + '">Татгалзах</button></span>' : '') + '</div>'; }).join('') : '<div class="muted">Төлбөр алга.</div>') + '</div>' +
+        '<div class="card" style="max-width:640px"><h2>👑 Дансны мэдээлэл</h2><input id="ob1" placeholder="Банк" value="' + esc(bk.bank || '') + '"><input id="ob2" placeholder="Данс" value="' + esc(bk.account || '') + '"><input id="ob3" placeholder="Данс эзэмшигч" value="' + esc(bk.holder || '') + '"><input id="ob4" placeholder="Тайлбар" value="' + esc(bk.note || '') + '"><button class="btn" id="obs">Хадгалах</button></div>';
+      var rv = function (id, ok) { sb.rpc('owner_review_payment', { p_id: id, p_approve: ok }).then(function (x) { toast(x.data === 'ok' ? '✓ Хийгдлээ' : 'Алдаа'); ownerPay(); }); };
+      el.querySelectorAll('[data-ok]').forEach(function (b) { b.onclick = function () { b.disabled = true; rv(b.dataset.ok, true); }; });
+      el.querySelectorAll('[data-no]').forEach(function (b) { b.onclick = function () { b.disabled = true; rv(b.dataset.no, false); }; });
+      q('#obs').onclick = function () { sb.rpc('owner_set_bank', { p_bank: q('#ob1').value, p_account: q('#ob2').value, p_holder: q('#ob3').value, p_note: q('#ob4').value }).then(function () { toast('✓ Хадгалагдлаа'); sb.rpc('my_billing').then(function (b) { B = b.data || B; }); }); };
+    });
+  }
   var tfEdit = null;
   function showMyFeedback() {
     var rating = 0;
