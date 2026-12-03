@@ -1147,7 +1147,8 @@ main{padding-bottom:96px!important}
         '<div class="muted">Ойлгоогүй хэсгээ дахин үзээрэй.</div></div>' +
       '<div class="card"><div class="row"><h2>Зурсан зургаа илгээх</h2>' + statusPill(t) + '</div><div class="muted">Үргэлж нээлттэй · хоцорсон бол нөхөж илгээнэ</div>' +
       mySubsHtml(t) +
-      (canSend(t) ? '<button class="btn" id="send">' + (isRedo(t) ? 'Дахин зурж илгээх' : (t.tasks_open ? 'Зураг илгээх' : 'Нөхөж илгээх')) + '</button>' : '') + '</div>';
+      (canSend(t) ? '<button class="btn" id="send">' + (isRedo(t) ? 'Дахин зурж илгээх' : (t.tasks_open ? 'Зураг илгээх' : 'Нөхөж илгээх')) + '</button>' : '') +
+      (canAdd(t) ? '<button class="btn sec" id="addMore">➕ Нэмэлт зураг нэмэх (' + ((t.max_photos || 5) - myPhotos(t).length) + ' хүртэл)</button><div class="muted" style="font-size:12.5px">Дутуу хуудсаа энд нэмнэ. Нэмсний дараа багш дахин шалгана.</div>' : '') + '</div>';
     html += '<div class="card' + (t.tasks_open ? '' : ' locked') + '"><div class="row"><h2>Дасгал ажил, даалгавар</h2>' + (t.tasks_open ? '' : lockIcon) + '</div>' +
       (t.tasks_open ? '<div class="muted">Багш нээсэн' + (t.due_at ? ' · хугацаа ' + fmtDate(t.due_at) + ' ' + fmtTime(t.due_at) : '') + '</div>' + dueBadge(t) +
         (t.exercise_url ? ((/\.(png|jpe?g|webp|gif)(\?|$)/i).test(t.exercise_url) ? '<a href="' + esc(t.exercise_url) + '" target="_blank" rel="noopener"><img alt="Дасгалын хуудас" src="' + esc(t.exercise_url) + '" style="width:100%;border-radius:10px;border:1px solid #C5CADB"></a><div class="muted">Зураг дээр дарж томруулна</div>' : '<a class="btn sec" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="' + esc(t.exercise_url) + '">Дасгалын хуудас харах</a>') : '<div class="muted">Дасгалын хуудсыг багш ангид тараана.</div>')
@@ -1161,7 +1162,7 @@ main{padding-bottom:96px!important}
     html += feedbackCard(t.id);
     app.innerHTML = html;
     document.getElementById('back').onclick = function () { loadHome(); };
-    var sbtn = document.getElementById('send'); if (sbtn) sbtn.onclick = showSubmit;
+    var sbtn = document.getElementById('send'); if (sbtn) sbtn.onclick = function () { showSubmit(); }; var abtn = document.getElementById('addMore'); if (abtn) abtn.onclick = function () { showSubmit(true); };
     bindDel();
     var tb = document.getElementById('test'); if (tb) tb.onclick = testIntro;
     bindFeedback();
@@ -1180,6 +1181,7 @@ main{padding-bottom:96px!important}
   function localPv(path) { try { return localStorage.getItem('pp_' + path); } catch (e) { return null; } }
   function isRedo(t) { var s0 = (t.my_subs || [])[0]; return !!(s0 && s0.status === 'redo'); }
   function canSend(t) { return !myPhotos(t).length || isRedo(t); }
+  function canAdd(t) { var n = myPhotos(t).length; return n > 0 && !isRedo(t) && n < (t.max_photos || 5); }
   function mySubsHtml(t) {
     var ph = myPhotos(t), subs = t.my_subs || [];
     if (!ph.length) return (subs[0] && subs[0].status === 'redo' && subs[0].msg ? '<div class="rd-msg"><span>👩‍🏫 Багшийн тайлбар:</span>' + esc(subs[0].msg) + '</div>' : '') + '<div style="background:#FDECEA;color:#A12A1E;border-radius:10px;padding:12px;font-weight:700">Одоогоор илгээгээгүй байна</div>';
@@ -1348,17 +1350,18 @@ main{padding-bottom:96px!important}
       img.onerror = rej; img.src = url;
     });
   }
-  function showSubmit() {
-    if (!canSend(curTopic)) { toast('Энэ сэдэвт аль хэдийн илгээсэн байна'); return; }
-    var t = curTopic, photos = [], claim = null, sentPaths = [], MAX = t.max_photos || 5, myCode = home ? home.code : '';
-    app.innerHTML = '<button class="link" id="back">← Буцах</button><h1>Зураг илгээх</h1><div class="muted">' + esc(t.title) + '</div>' +
-      '<div style="background:#EEF1FA;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px"><b style="font-size:16px">' + (MAX > 1 ? 'Энэ сэдэвт ' + MAX + ' хүртэл хуудас илгээж болно' : 'Энэ сэдэвт 1 хуудас зураг илгээнэ') + '</b>' + (MAX > 1 ? '<span style="font-size:13.5px;color:#2747B8;font-weight:600">📄 Хэд хэдэн цаасан дээр зурсан бол бүх хуудсаа нэг дор оруулна</span>' : '') +
+  function showSubmit(extra) {
+    extra = extra === true;
+    if (extra ? !canAdd(curTopic) : !canSend(curTopic)) { toast(extra ? 'Нэмэх зураг үлдээгүй байна' : 'Энэ сэдэвт аль хэдийн илгээсэн байна'); return; }
+    var t = curTopic, photos = [], claim = extra ? true : null, sentPaths = [], MAX = extra ? (t.max_photos || 5) - myPhotos(t).length : (t.max_photos || 5), myCode = home ? home.code : '';
+    app.innerHTML = '<button class="link" id="back">← Буцах</button><h1>' + (extra ? '➕ Нэмэлт зураг' : 'Зураг илгээх') + '</h1><div class="muted">' + esc(t.title) + '</div>' +
+      '<div style="background:#EEF1FA;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px"><b style="font-size:16px">' + (extra ? 'Өмнө илгээснийхээ дээр ' + MAX + ' хүртэл хуудас нэмж болно' : (MAX > 1 ? 'Энэ сэдэвт ' + MAX + ' хүртэл хуудас илгээж болно' : 'Энэ сэдэвт 1 хуудас зураг илгээнэ')) + '</b>' + (MAX > 1 ? '<span style="font-size:13.5px;color:#2747B8;font-weight:600">📄 Хэд хэдэн цаасан дээр зурсан бол бүх хуудсаа нэг дор оруулна</span>' : '') +
       '<span style="font-size:14px">Дэвтрийнхээ <b>зүүн доод буланд</b> өөрийн кодоо <b style="font-size:18px;letter-spacing:.04em">' + esc(myCode) + '</b> гэж <b>үзгээр</b> тод бичсэн байх ёстой. Кодоо бичихээ бүү мартаарай.</span></div>' +
       '<input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" multiple hidden>' +
       '<div class="choice"><button class="btn dark" id="take" style="height:62px;font-size:16px">📷 Зураг авах</button><button class="btn sec" id="pick" style="height:62px;font-size:16px">🖼 Галерейгаас</button></div>' +
       '<div id="ph"></div><div class="muted">Хуудсаа гэрэлтэй газар, дээрээс нь шулуун авна. Зүүн доод булан (кодтой хэсэг) бүтэн орсон байх ёстой.</div>' +
 
-      '<div class="card"><label>Энэ зургаа багшид үзүүлж үнэлгээ авсан уу?</label><div class="choice"><button id="yes">Багшид үзүүлж үнэлгээ авсан</button><button id="no">Огт үзүүлээгүй</button></div>' +
+      '<div class="card"' + (extra ? ' style="display:none"' : '') + '><label>Энэ зургаа багшид үзүүлж үнэлгээ авсан уу?</label><div class="choice"><button id="yes">Багшид үзүүлж үнэлгээ авсан</button><button id="no">Огт үзүүлээгүй</button></div>' +
       '<div class="muted">Худал бичвэл илэрнэ: багш санамсаргүй шалгадаг.</div></div>' +
       '<div class="err" id="err"></div><button class="btn" id="go">Илгээх</button>';
     var cam = document.getElementById('cam');
@@ -1432,23 +1435,25 @@ main{padding-bottom:96px!important}
         return Promise.all(uploads);
       }).then(function (paths) {
         sentPaths = paths;
-        return sb.rpc('student_submit', { p_token: token, p_lesson: t.id, p_paths: paths, p_hashes: photos.map(function (p) { return p.hash; }), p_claimed: claim });
+        var hs = photos.map(function (p) { return p.hash; });
+        return extra ? sb.rpc('student_add_photos', { p_token: token, p_lesson: t.id, p_paths: paths, p_hashes: hs, p_tasks: photos.map(function (p) { return p.task || null; }) })
+          : sb.rpc('student_submit', { p_token: token, p_lesson: t.id, p_paths: paths, p_hashes: hs, p_claimed: claim });
       }).then(function (r) {
         if (r.error) throw r.error;
-        sb.rpc('student_set_tasks', { p_token: token, p_lesson: t.id, p_tasks: photos.map(function (p) { return p.task || null; }) }).then(function () {}, function () {});
+        if (!extra) sb.rpc('student_set_tasks', { p_token: token, p_lesson: t.id, p_tasks: photos.map(function (p) { return p.task || null; }) }).then(function () {}, function () {});
         try { sentPaths.forEach(function (pth, i) { localStorage.setItem('pp_' + pth, photos[i].preview); }); } catch (e) {}
         var auto = r.data && r.data.status === 'auto';
         loadHome(function () {
           curTopic = home.topics.filter(function (x) { return x.id === t.id; })[0] || t;
           app.innerHTML = '<div class="card" style="align-items:center;text-align:center;padding:28px 18px">' +
             '<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Амжилттай"><circle cx="32" cy="32" r="30" fill="#E3F4EA"/><path d="M20 33 L28 41 L45 24" fill="none" stroke="#1C6B40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-            '<h1>Багшид амжилттай илгээгдлээ ✓</h1><div style="font-size:16px;font-weight:600">' + sentPaths.length + ' зураг</div><div class="muted">' + (auto ? '+20 оноо! Журналд автоматаар орлоо.' : 'Багш шалгаад журналд оруулна.') + ' Санаа зоволтгүй, дахин илгээх шаардлагагүй.</div>' +
+            '<h1>' + (extra ? 'Нэмэлт зураг нэмэгдлээ ✓' : 'Багшид амжилттай илгээгдлээ ✓') + '</h1><div style="font-size:16px;font-weight:600">' + sentPaths.length + ' зураг' + (extra ? ' нэмсэн' : '') + '</div><div class="muted">' + (extra ? 'Багш дахин шалгаад журналд оруулна.' : auto ? '+20 оноо! Журналд автоматаар орлоо.' : 'Багш шалгаад журналд оруулна.') + ' Санаа зоволтгүй, дахин илгээх шаардлагагүй.</div>' +
             '<button class="btn" id="ok">Сэдэв рүү буцах</button></div>';
           document.getElementById('ok').onclick = showTopic;
         });
       }).catch(function (e) {
         b.disabled = false; b.textContent = 'Илгээх';
-        err.textContent = /already sent/.test((e && e.message) || '') ? 'Энэ сэдэвт аль хэдийн илгээсэн байна. Дахин илгээх шаардлагагүй.' : /too many photos/.test((e && e.message) || '') ? 'Энэ сэдэвт ' + MAX + ' зураг л илгээнэ.' : 'Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';
+        err.textContent = /already sent/.test((e && e.message) || '') ? 'Энэ сэдэвт аль хэдийн илгээсэн байна. Дахин илгээх шаардлагагүй.' : /too many photos/.test((e && e.message) || '') ? 'Энэ сэдэвт ' + MAX + ' зураг л ' + (extra ? 'нэмж болно.' : 'илгээнэ.') : /redo first/.test((e && e.message) || '') ? 'Багш буцаасан тул эхлээд дахин илгээнэ үү.' : 'Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.';
         console.error(e);
       });
     };
