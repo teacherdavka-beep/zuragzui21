@@ -1,0 +1,193 @@
+-- =====================================================================
+-- ЭЦЭГ ЭХИЙН ХУУДАС (parent.html): багшийн өгсөн ангийн линкээр орж, хүүхдээ сонгоод,
+-- хэн болохоо (ээж/аав/асран хамгаалагч) + нэр, утсаа бичнэ. Багш нэг товчоор батална.
+-- Батлагдсаны дараа өнөөдрийн ирц, зар, зөрчил, хийгээгүй даалгавар харж, чөлөө/өвчтэй мэдэгдэнэ.
+--
+-- ЭХЛЭЭД leave_requests.sql (1-р хэсэг)-ийг ажиллуулсан байх ёстой.
+-- Supabase → SQL Editor дээр бүхэлд нь ажиллуулна. Одоо байгаа функцийг өөрчлөхгүй, зөвхөн шинэ зүйл нэмнэ.
+--
+-- Аюулгүй байдал:
+--   * Нэрээ бичээд шууд орох бол линк олсон хэн ч хүүхдийн ирц, зөрчлийг харах тул ЭХЛЭЭД БАГШ БАТЛАНА.
+--   * Автоматаар батлах сонголт (parent_cfg.auto): бичсэн утас нь багшийн бүртгэсэн аав/ээжийн дугаартай
+--     таарвал шууд орно, таарахгүй бол багшийн батлалт хүлээнэ.
+--   * Нэг ангид нэг цагт 40-өөс олон бүртгэлийн хүсэлт хүлээж авахгүй (спамаас хамгаална).
+--   * Дүн, оноо харуулахгүй.
+-- =====================================================================
+
+create table if not exists public.parent_links (
+  token text primary key,
+  student_id uuid not null references public.students(id) on delete cascade,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  relation text not null check (relation in ('mom', 'dad', 'guardian')),
+  name text not null check (char_length(name) between 2 and 60),
+  phone text not null check (phone ~ '^\d{8}$'),
+  status text not null default 'pending' check (status in ('pending', 'ok', 'blocked')),
+  auto boolean not null default false,
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
+create index if not exists parent_links_class_idx on public.parent_links (class_id, status);
+create index if not exists parent_links_student_idx on public.parent_links (student_id);
+
+create table if not exists public.parent_cfg (
+  class_id uuid primary key references public.classes(id) on delete cascade,
+  auto boolean not null default false
+);
+
+alter table public.parent_links enable row level security;
+alter table public.parent_cfg enable row level security;
+
+-- Багш зөвхөн өөрийн ангийнхыг харж, батлах / хаах / устгана. Эцэг эх зөвхөн доорх функцээр.
+drop policy if exists parent_links_teacher on public.parent_links;
+create policy parent_links_teacher on public.parent_links for all to authenticated
+  using (exists (select 1 from classes c where c.id = parent_links.class_id and c.teacher_id = (select auth.uid())))
+  with check (exists (select 1 from classes c where c.id = parent_links.class_id and c.teacher_id = (select auth.uid())));
+drop policy if exists parent_cfg_teacher on public.parent_cfg;
+create policy parent_cfg_teacher on public.parent_cfg for all to authenticated
+  using (exists (select 1 from classes c where c.id = parent_cfg.class_id and c.teacher_id = (select auth.uid())))
+  with check (exists (select 1 from classes c where c.id = parent_cfg.class_id and c.teacher_id = (select auth.uid())));
+
+create or replace function public._parent_link(p_token text) returns parent_links
+language plpgsql security definer set search_path to 'public' as $$
+declare v_l parent_links;
+begin
+  select * into v_l from parent_links where token = p_token and status <> 'blocked'
+     and created_at > now() - interval '400 days';
+  if not found then raise exception 'session'; end if;
+  return v_l;
+end $$;
+revoke execute on function public._parent_link(text) from public, anon, authenticated;
+
+create or replace function public._parent_student(p_token text) returns students
+language plpgsql security definer set search_path to 'public' as $$
+declare v_l parent_links; v_s students;
+begin
+  v_l := _parent_link(p_token);
+  if v_l.status <> 'ok' then raise exception 'pending'; end if;
+  select * into v_s from students where id = v_l.student_id and active;
+  if not found then raise exception 'session'; end if;
+  return v_s;
+end $$;
+revoke execute on function public._parent_student(text) from public, anon, authenticated;
+
+-- Линкээр орсон эцэг эхэд: ангийн нэр + хүүхдүүдийн нэр (код, PIN, утас БАЙХГҮЙ).
+create or replace function public.parent_class(p_class text) returns json
+language plpgsql security definer set search_path to 'public' as $$
+declare v_cid uuid := _class_from_link(p_class);
+begin
+  if v_cid is null then return json_build_object('error', 'class'); end if;
+  return json_build_object(
+    'class', (select name from classes where id = v_cid),
+    'teacher', (select t.name from classes c join teachers t on t.id = c.teacher_id where c.id = v_cid),
+    'school', (select t.school from classes c join teachers t on t.id = c.teacher_id where c.id = v_cid),
+    'kids', coalesce((select json_agg(json_build_object('id', s.id, 'name', s.name) order by s.name)
+                        from students s where s.class_id = v_cid and s.active), '[]'::json));
+end $$;
+
+create or replace function public.parent_register(
+  p_class text, p_student uuid, p_relation text, p_name text, p_phone text
+) returns json language plpgsql security definer set search_path to 'public' as $$
+declare
+  v_cid uuid := _class_from_link(p_class); v_s students;
+  v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 8);
+  v_name text := btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
+  v_auto boolean := false; v_match boolean := false; v_tok text; v_st text; c hr_contacts;
+begin
+  if v_cid is null then return json_build_object('error', 'class'); end if;
+  if p_relation not in ('mom', 'dad', 'guardian') then return json_build_object('error', 'input'); end if;
+  if char_length(v_name) < 2 or char_length(v_name) > 60 or v_phone !~ '^\d{8}$' then
+    return json_build_object('error', 'input'); end if;
+  select * into v_s from students where id = p_student and class_id = v_cid and active;
+  if not found then return json_build_object('error', 'student'); end if;
+  if (select count(*) from parent_links where class_id = v_cid and created_at > now() - interval '1 hour') >= 40 then
+    return json_build_object('error', 'busy'); end if;
+  if (select count(*) from parent_links where student_id = v_s.id and status <> 'blocked') >= 6 then
+    return json_build_object('error', 'many'); end if;
+
+  select coalesce(auto, false) into v_auto from parent_cfg where class_id = v_cid;
+  select * into c from hr_contacts where student_id = v_s.id;
+  if found then
+    v_match := v_phone in (right(regexp_replace(coalesce(c.father, ''), '\D', '', 'g'), 8),
+                           right(regexp_replace(coalesce(c.mother, ''), '\D', '', 'g'), 8));
+  end if;
+  v_st := case when coalesce(v_auto, false) and v_match then 'ok' else 'pending' end;
+
+  v_tok := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+  insert into parent_links(token, student_id, class_id, relation, name, phone, status, auto, decided_at)
+  values (v_tok, v_s.id, v_cid, p_relation, v_name, v_phone, v_st, v_st = 'ok', case when v_st = 'ok' then now() end);
+  return json_build_object('ok', true, 'token', v_tok, 'status', v_st);
+end $$;
+
+create or replace function public.parent_home(p_token text) returns json
+language plpgsql security definer set search_path to 'public' as $$
+declare v_l parent_links; v_s students; v_d date := _hr_today();
+begin
+  v_l := _parent_link(p_token);
+  select * into v_s from students where id = v_l.student_id and active;
+  if not found then raise exception 'session'; end if;
+  if v_l.status = 'pending' then
+    return json_build_object('pending', true, 'name', v_s.name, 'rel', v_l.relation, 'who', v_l.name,
+                             'class', (select name from classes where id = v_s.class_id));
+  end if;
+  if not _hr_is_homeroom(v_s.class_id) then return json_build_object('error', 'class'); end if;
+  return json_build_object(
+    'name', v_s.name, 'sid', v_s.id, 'class', (select name from classes where id = v_s.class_id), 'day', v_d,
+    'rel', v_l.relation, 'who', v_l.name,
+    'att_taken', exists (select 1 from hr_att_log where class_id = v_s.class_id and day = v_d),
+    'today', (select json_build_object('s', a.status, 'late', a.late_min, 'by', a.by_name) from hr_attendance a where a.student_id = v_s.id and a.day = v_d),
+    'month', coalesce((select json_object_agg(x.status, x.n) from (select status, count(*) n from hr_attendance where student_id = v_s.id and day >= date_trunc('month', v_d)::date group by status) x), '{}'::json),
+    'ann', coalesce((select json_agg(json_build_object('body', m.body, 'by', m.by_name, 'at', m.created_at) order by m.created_at desc)
+              from (select * from hr_msgs where class_id = v_s.class_id and kind = 'announce' and audience = 'all' and created_at > now() - interval '14 days' order by created_at desc limit 10) m), '[]'::json),
+    'viol', coalesce((select json_agg(json_build_object('day', v.day, 'p', v.period, 'k', v.kind, 'note', v.note) order by v.day desc, v.period)
+              from hr_violations v where v.student_id = v_s.id and v.day >= v_d - 30), '[]'::json),
+    'hw', coalesce((select json_agg(json_build_object('day', h.day, 'p', h.period,
+                'sub', (select t.subject from hr_timetable t where t.class_id = v_s.class_id and t.dow = extract(isodow from h.day) and t.period = h.period)) order by h.day desc, h.period)
+              from hr_homework h where h.student_id = v_s.id and h.day >= v_d - 30), '[]'::json),
+    'leaves', coalesce((select json_agg(json_build_object('from', l.day_from, 'to', l.day_to, 'kind', l.kind, 'pf', l.period_from, 'reason', l.reason, 'st', l.status, 'auto', l.auto, 'reply', l.reply) order by l.created_at desc)
+              from (select * from hr_leaves where student_id = v_s.id order by created_at desc limit 10) l), '[]'::json));
+end $$;
+
+create or replace function public.parent_leave(
+  p_token text, p_kind text, p_from date, p_to date, p_from_period integer, p_reason text, p_photos text[]
+) returns json language plpgsql security definer set search_path to 'public' as $$
+declare v_l parent_links; v_s students; v_today date := _hr_today(); d date; v_ph text[] := coalesce(p_photos, '{}'); p text; v_by text;
+begin
+  v_l := _parent_link(p_token);
+  v_s := _parent_student(p_token);
+  v_by := 'Хүсэлт (' || case v_l.relation when 'mom' then 'ээж' when 'dad' then 'аав' else 'асран хамгаалагч' end || ' ' || v_l.name || ')';
+  if not _hr_is_homeroom(v_s.class_id) then return json_build_object('error', 'class'); end if;
+  if p_kind not in ('sick', 'excused') then return json_build_object('error', 'kind'); end if;
+  if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 30 or p_from < v_today - 7 then
+    return json_build_object('error', 'date'); end if;
+  if p_from_period is not null and (p_from_period not between 1 and 8 or p_from <> p_to) then
+    return json_build_object('error', 'period'); end if;
+  if coalesce(array_length(v_ph, 1), 0) > 3 then return json_build_object('error', 'photo'); end if;
+  foreach p in array v_ph loop
+    if p not like 'lv/' || v_s.id::text || '/%' or p like '%..%' then return json_build_object('error', 'bad'); end if;
+  end loop;
+  if length(trim(coalesce(p_reason, ''))) < 2 and coalesce(array_length(v_ph, 1), 0) = 0 then
+    return json_build_object('error', 'reason'); end if;
+  if (select count(*) from hr_leaves where student_id = v_s.id and created_at > now() - interval '1 day') >= 5 then
+    return json_build_object('error', 'limit'); end if;
+
+  insert into hr_leaves(class_id, student_id, day_from, day_to, reason, kind, period_from, photos, status, auto, decided_at)
+  values (v_s.class_id, v_s.id, p_from, p_to, left('👪 ' || trim(coalesce(p_reason, '')), 500), p_kind, p_from_period, v_ph, 'ok', true, now());
+
+  if p_from_period is null then
+    for d in select g::date from generate_series(p_from, p_to, interval '1 day') g loop
+      continue when extract(isodow from d) > 5;
+      insert into hr_attendance(student_id, day, status, by_name, late_min, left_period, updated_at)
+      values (v_s.id, d, p_kind, v_by, null, null, now())
+      on conflict (student_id, day) do update
+        set status = excluded.status, by_name = excluded.by_name, late_min = null, left_period = null, updated_at = now();
+    end loop;
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
+grant execute on function public.parent_class(text), public.parent_register(text, uuid, text, text, text),
+  public.parent_home(text), public.parent_leave(text, text, date, date, integer, text, text[]) to anon, authenticated;
+
+-- БУЦААХ: drop function parent_leave(text,text,date,date,integer,text,text[]), parent_home(text),
+--           parent_register(text,uuid,text,text,text), parent_class(text), _parent_student(text), _parent_link(text);
+--         drop table parent_cfg, parent_links;

@@ -1024,12 +1024,19 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
                 (up.length ? up.map(function (x) { return '<div class="hr-li"><span>' + (x.n === 0 ? '🎉 ' : '🎈 ') + '<b>' + esc(x.k.name) + '</b></span><span class="' + (x.n === 0 ? 'pill p-red' : 'muted') + '" style="font-size:13px">' + (x.n === 0 ? 'Өнөөдөр!' : x.n === 1 ? 'Маргааш' : (x.d.getMonth() + 1) + '/' + x.d.getDate() + ' · ' + x.n + ' хоног') + '</span></div>'; }).join('') : '<div class="muted">' + (nB ? '2 долоо хоногт төрсөн өдөр алга' : 'Төрсөн өдрүүдийг оруулаагүй байна') + '</div>') + '</div>'; })(), cActs = (function () { var ac = r[18].data || []; if (!ac.length) return '';
               return '<div class="card"><h2>📄 Акт' + (ac.length ? ' <span class="pill p-red">' + ac.length + '</span>' : '') + '</h2><div class="muted" style="font-size:12.5px">Сүүлийн 30 хоногт ангийн даргын илгээсэн акт. Зураг дээр дарж томоор харна.</div>' +
                 (ac.length ? ac.map(function (a) { return '<div class="hr-msg"><div class="row between"><b>' + (a.student_id ? nm(a.student_id) : '🏫 Анги бүхэлдээ') + '</b><span class="muted" style="font-size:12px">' + a.day.slice(5) + ' · ' + esc(a.by_name || '') + ' <button class="link" data-acdel="' + a.id + '" style="font-size:12px;color:#B42318">✕</button></span></div>' + (a.note ? '<div>' + esc(a.note) + '</div>' : '') +
-                  '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">' + (a.photos || []).map(function (p) { return '<a data-ap="' + esc(p) + '" target="_blank" rel="noopener" class="ac-th"><img alt="Акт" data-api="' + esc(p) + '"></a>'; }).join('') + '</div></div>'; }).join('') : '<div class="muted">Акт ирээгүй 👍</div>') + '</div>'; })(), cLeaves = (function () { var lv = r[16].data || [], pend = lv.filter(function (l) { return l.status === 'pending'; }), rest = lv.filter(function (l) { return l.status !== 'pending'; }).slice(0, 5);
-              if (!pend.length) return ''; var row = function (l, act) { return '<div class="hr-msg"><div class="row between"><b>' + nm(l.student_id) + '</b><span class="muted" style="font-size:12px">' + l.day_from.slice(5) + (l.day_to !== l.day_from ? ' – ' + l.day_to.slice(5) : '') + '</span></div><div>' + esc(l.reason) + '</div>' +
+                  '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">' + (a.photos || []).map(function (p) { return '<a data-ap="' + esc(p) + '" target="_blank" rel="noopener" class="ac-th"><img alt="Акт" data-api="' + esc(p) + '"></a>'; }).join('') + '</div></div>'; }).join('') : '<div class="muted">Акт ирээгүй 👍</div>') + '</div>'; })(), cLeaves = (function () { var lv = r[16].data || [], pend = lv.filter(function (l) { return l.status === 'pending'; }), rest = lv.filter(function (l) { return l.status !== 'pending'; }).slice(0, 8);
+              var LKI = { sick: '🤒 Өвчтэй', excused: '📝 Чөлөө' }, today0 = new Date().toISOString().slice(0, 10);
+              var row = function (l, act) { return '<div class="hr-msg"><div class="row between"><b>' + nm(l.student_id) + '</b><span class="muted" style="font-size:12px">' + l.day_from.slice(5) + (l.day_to !== l.day_from ? ' – ' + l.day_to.slice(5) : '') + (l.period_from ? ' · ' + l.period_from + '-р цагаас' : '') + '</span></div><div><span class="pill p-blue" style="font-size:11.5px">' + (LKI[l.kind] || LKI.excused) + '</span> ' + esc(l.reason || '') + '</div>' +
+                ((l.photos || []).length ? '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">' + l.photos.map(function (p) { return '<a data-ap="' + esc(p) + '" target="_blank" rel="noopener" class="ac-th"><img alt="Акт" data-api="' + esc(p) + '"></a>'; }).join('') + '</div>' : '') +
                 (act ? '<input type="text" data-lvr="' + l.id + '" maxlength="200" placeholder="Хариу (заавал биш)" style="margin-top:6px"><div class="row" style="gap:8px;margin-top:6px"><button class="btn" data-lvok="' + l.id + '" style="height:40px">✓ Зөвшөөрөх</button><button class="btn ghost" data-lvno="' + l.id + '" style="height:40px">Татгалзах</button></div>'
-                  : '<div class="muted" style="font-size:12px">' + (l.status === 'ok' ? '✓ Зөвшөөрсөн' : '✗ Татгалзсан') + (l.reply ? ' · ' + esc(l.reply) : '') + '</div>') + '</div>'; };
-              return '<div class="card"><h2>✋ Чөлөөний хүсэлт' + (pend.length ? ' <span class="pill p-amber">' + pend.length + ' шинэ</span>' : '') + '</h2>' + (pend.length ? pend.map(function (l) { return row(l, true); }).join('') : '<div class="muted">Шинэ хүсэлт алга</div>') +
-                (rest.length ? '<details class="hr-bk"><summary class="muted" style="font-size:13px">Өмнөх хүсэлтүүд</summary>' + rest.map(function (l) { return row(l, false); }).join('') + '</details>' : '') + '</div>'; })();
+                  : '<div class="row between" style="margin-top:4px"><span class="muted" style="font-size:12px">' + (l.status === 'ok' ? (l.auto ? '✓ ' + (String(l.reason || '').indexOf('👪') === 0 ? 'Эцэг эх' : 'Сурагч') + ' илгээж, ирцэд бүртгэгдсэн' : '✓ Бүртгэгдсэн') : '✗ Буцаасан') + (l.reply ? ' · ' + esc(l.reply) : '') + '</span>' + (l.status === 'ok' && l.day_to >= today0 ? '<button class="link" data-lvrev="' + l.id + '" style="font-size:12px;color:#B42318">↩ Буцаах</button>' : '') + '</div>') + '</div>'; };
+              var addF = '<details class="hr-bk"' + (pend.length ? '' : '') + '><summary style="font-weight:700;cursor:pointer">➕ Чөлөө, өвчтэй бичих</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
+                '<select id="lwS"><option value="">— сурагч сонгох —</option>' + kids.map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + '</option>'; }).join('') + '</select>' +
+                '<div class="row" style="gap:8px"><select id="lwK" style="flex:1"><option value="sick">🤒 Өвчтэй</option><option value="excused">📝 Чөлөөтэй</option></select><select id="lwP" style="flex:1"><option value="">Бүтэн өдөр</option>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '">' + n + '-р цагаас</option>'; }).join('') + '</select></div>' +
+                '<div class="row" style="gap:8px"><label class="muted" style="flex:1;font-size:13px">Хэзээнээс<input type="date" id="lwF" value="' + today0 + '"></label><label class="muted" style="flex:1;font-size:13px">Хүртэл<input type="date" id="lwT" value="' + today0 + '"></label></div>' +
+                '<input type="text" id="lwN" maxlength="200" placeholder="Тайлбар (жишээ: эцэг эх утсаар мэдэгдсэн)"><button class="btn" id="lwGo">Ирцэд бичих</button><div class="muted" style="font-size:12px">Бичсэн өдрүүд ирцэд «чөлөөтэй/өвчтэй» болж, ангийн дарга ирцээ хадгалахад устахгүй. Цагаар бичвэл зөвхөн мэдэгдэл.</div></div></details>';
+              return '<div class="card"><h2>✋ Чөлөө, өвчтэй' + (pend.length ? ' <span class="pill p-amber">' + pend.length + ' шинэ</span>' : '') + '</h2>' + addF + (pend.length ? pend.map(function (l) { return row(l, true); }).join('') : '') +
+                (rest.length ? '<details class="hr-bk" open><summary class="muted" style="font-size:13px">Сүүлийн бүртгэл</summary>' + rest.map(function (l) { return row(l, false); }).join('') + '</details>' : (pend.length ? '' : '<div class="muted" style="margin-top:6px">Бүртгэл алга</div>')) + '</div>'; })();
           var cMar = (function () { var mb = r[15].data, MD = ['🥇', '🥈', '🥉'];
               if (!mb) { var tm = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
                 return '<div class="card"><h2>🏆 Салааны марафон</h2><div class="muted" style="font-size:12.5px">Салаанууд ирц, сахилга, даалгавар, үзлэг, судалгаагаар өрсөлдөнө. Оноо автоматаар бодогдоно.</div><details class="hr-add"><summary>＋ Марафон эхлүүлэх</summary>' +
@@ -1219,7 +1226,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           var nFill = kids.filter(function (k) { var c = ct[k.id]; return c && (tel(c.father) || tel(c.mother) || tel(c.self)); }).length;
           html += '<div class="card"><div class="row between" style="flex-wrap:wrap;gap:8px"><h2>📞 Эцэг эх, сурагчийн утас</h2><span class="pill p-blue">' + nFill + ' / ' + kids.length + ' бөглөсөн</span></div>' +
             '<div class="muted">🔒 Зөвхөн танд харагдана. Нүдэнд бичээд гарахад автоматаар хадгалагдана. Ирээгүй сурагчийн хажууд залгах товч болж гарна.</div>' +
-            '<details class="bulk"><summary>📋 Бөөнөөр хуулж оруулах (нэр + дугаар)</summary><div id="bulkC"></div></details><input type="text" id="ctQ" placeholder="🔍 Нэрээр хайх"></div>' +
+            '<details class="bulk"><summary>📋 Бөөнөөр хуулж оруулах (нэр + дугаар)</summary><div id="bulkC"></div></details><details class="bulk"><summary>👪 Эцэг эхийн нэвтрэлт</summary><div id="pinBox"></div></details><input type="text" id="ctQ" placeholder="🔍 Нэрээр хайх"></div>' +
             '<div class="hr-cts">' + kids.map(function (k) { var c = ct[k.id] || {}; return '<div class="card hr-ct" data-ctn="' + esc(k.name.toLowerCase()) + '"><b>' + esc(k.name) + '</b><div class="hr-ctg">' +
               [['father', 'Аав'], ['mother', 'Ээж'], ['self', 'Сурагч']].map(function (x) { return '<label><span>' + x[1] + '</span><span class="hr-ctin"><input type="tel" inputmode="tel" maxlength="20" placeholder="Дугаар" data-ct="' + k.id + '" data-cf="' + x[0] + '" value="' + esc(c[x[0]] || '') + '">' + (tel(c[x[0]]) ? '<a href="tel:' + tel(c[x[0]]) + '" aria-label="Залгах">📞</a>' : '') + '</span></label>'; }).join('') + '</div></div>'; }).join('') + '</div>';
         } else {
@@ -1339,6 +1346,34 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           };
         };
         bulkInit('bd', q('#bulkB')); bulkInit('ct', q('#bulkC'));
+        // ---- Эцэг эхийн нэвтрэлт (линк + багшийн баталгаа) ----
+        var pinInit = function (host) {
+          if (!host) return;
+          var PURL = new URL('parent.html', location.href).href + '?c=' + encodeURIComponent(hc.key || hc.name), L = null, auto = false;
+          var RL = { mom: 'Ээж', dad: 'Аав', guardian: 'Асран хамгаалагч' }, kn = {}; kids.forEach(function (k) { kn[k.id] = k.name; });
+          var draw = function () {
+            var pend = L.filter(function (x) { return x.status === 'pending'; }), ok = L.filter(function (x) { return x.status === 'ok'; });
+            var row = function (x, btns) { return '<div class="hr-at"><span class="hr-nm"><b>' + esc(kn[x.student_id] || '?') + '</b> · ' + esc(RL[x.relation]) + ' ' + esc(x.name) + '<br><span class="muted" style="font-size:12.5px">📞 ' + esc(x.phone) + (x.auto ? ' · автоматаар батлагдсан' : '') + '</span></span><span style="display:flex;gap:6px">' + btns + '</span></div>'; };
+            var bt = function (a, id, t, c) { return '<button type="button" class="btn' + (c ? ' ghost' : '') + '" data-pa="' + a + '" data-id="' + id + '" style="width:auto;height:36px;padding:0 12px;font-size:13px">' + t + '</button>'; };
+            host.innerHTML = '<div class="muted" style="font-size:12.5px;margin:6px 0">Эцэг эх доорх линкээр орж, хүүхдээ сонгоод өөрийн нэр, утсаа бичнэ. Та нэг товчоор батална. Дүн харагдахгүй.</div>' +
+              '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="paCp" style="width:auto;padding:0 14px;height:40px">📋 Линк хуулах</button></div>' +
+              '<div class="muted" style="font-size:12px;word-break:break-all;margin:6px 0">' + esc(PURL) + '</div>' +
+              '<label style="flex-direction:row;align-items:center;gap:8px;margin:8px 0;font-size:13.5px;color:#1A1F36"><input type="checkbox" id="paAuto" style="width:20px;height:20px"' + (auto ? ' checked' : '') + '> Бичсэн утас нь миний бүртгэсэн аав/ээжийн дугаартай таарвал шууд оруулах</label>' +
+              '<h3 style="margin:10px 0 4px;font-size:15px">⏳ Хүлээж буй (' + pend.length + ')</h3>' + (pend.length ? pend.map(function (x) { return row(x, bt('ok', x.token, '✓ Батлах') + bt('del', x.token, '✕', 1)); }).join('') : '<div class="muted" style="font-size:13px">Хүсэлт алга.</div>') +
+              '<h3 style="margin:10px 0 4px;font-size:15px">✅ Орсон (' + ok.length + ')</h3>' + (ok.length ? ok.map(function (x) { return row(x, bt('del', x.token, 'Хасах', 1)); }).join('') : '<div class="muted" style="font-size:13px">Хараахан алга.</div>');
+            host.querySelector('#paCp').onclick = function () { var txt = 'Эцэг эх та доорх линкээр орж, хүүхдээ сонгоод өөрийн нэр, утсаа бичнэ үү:\n' + PURL; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Хуулагдлаа · Messenger-т буулгана'); }, function () { window.prompt('Хуулна уу:', txt); }); };
+            host.querySelector('#paAuto').onchange = function () { var v = this.checked; sb.from('parent_cfg').upsert({ class_id: hc.id, auto: v }).then(function (x) { if (fail(x)) return; auto = v; toast(v ? '✓ Утас таарвал автоматаар орно' : '✓ Бүгдийг та батална'); }); };
+            host.querySelectorAll('[data-pa]').forEach(function (b) { b.onclick = function () {
+              var id = b.dataset.id, q1 = b.dataset.pa === 'ok' ? sb.from('parent_links').update({ status: 'ok', decided_at: new Date().toISOString() }).eq('token', id) : sb.from('parent_links').delete().eq('token', id);
+              q1.then(function (x) { if (fail(x)) return; L = b.dataset.pa === 'ok' ? L.map(function (y) { if (y.token === id) y.status = 'ok'; return y; }) : L.filter(function (y) { return y.token !== id; }); draw(); }); }; });
+          };
+          host.innerHTML = '<div class="muted" style="margin:6px 0">Ачаалж байна…</div>';
+          Promise.all([sb.from('parent_links').select('token,student_id,relation,name,phone,status,auto,created_at').eq('class_id', hc.id).order('created_at', { ascending: false }), sb.from('parent_cfg').select('auto').eq('class_id', hc.id).maybeSingle()]).then(function (rs) {
+            if (rs[0].error) { host.innerHTML = '<div class="muted" style="color:#B42318;margin:6px 0">Эхлээд өгөгдлийн сангийн шинэчлэл (supabase/parent_portal.sql) ажиллуулна уу.</div>'; return; }
+            L = rs[0].data || []; auto = !!(rs[1].data && rs[1].data.auto); draw();
+            var n = L.filter(function (x) { return x.status === 'pending'; }).length, sm = host.parentNode && host.parentNode.querySelector('summary'); if (sm && n) sm.textContent = '👪 Эцэг эхийн нэвтрэлт · ⏳ ' + n + ' хүлээж байна'; });
+        };
+        pinInit(q('#pinBox'));
         var bdTs = q('#bdTs'); if (bdTs) bdTs.onclick = function () { var t = q('#bdTpl').value.trim(); if (!t) return; sb.from('hr_bday_cfg').upsert({ class_id: hc.id, template: t }).then(function (x) { if (!fail(x)) toast('✓ Захиа хадгалагдлаа'); }); };
         app.querySelectorAll('[data-bmdel]').forEach(function (b) { b.onclick = function () { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Устгах уу?'; return; } sb.from('hr_bday_msgs').delete().eq('id', b.dataset.bmdel).then(function (x) { if (!fail(x)) showHomeroom(); }); }; });
         app.querySelectorAll('[data-abp]').forEach(function (b) { b.onclick = function () { var id = b.dataset.abp, c = ct[id] || {}, ov = document.createElement('div'); ov.className = 'rd-ov';
@@ -1347,8 +1382,31 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
         var lvDo = function (id, ok) { var L = (r[16].data || []).filter(function (l) { return l.id === id; })[0]; if (!L) return; var rp = (app.querySelector('[data-lvr="' + id + '"]') || {}).value;
           sb.from('hr_leaves').update({ status: ok ? 'ok' : 'no', reply: (rp || '').trim() || null, decided_at: new Date().toISOString() }).eq('id', id).then(function (x) { if (fail(x)) return;
             if (!ok) { toast('Татгалзлаа'); showHomeroom(); return; }
-            var rows = [], d0 = new Date(L.day_from + 'T00:00:00'), d1 = new Date(L.day_to + 'T00:00:00'); for (var d = d0; d <= d1; d = new Date(d.getTime() + 864e5)) { var w = d.getDay(); if (w === 0 || w === 6) continue; rows.push({ student_id: L.student_id, day: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), status: 'excused', by_name: 'Багш (чөлөө)' }); }
+            var rows = [], d0 = new Date(L.day_from + 'T00:00:00'), d1 = new Date(L.day_to + 'T00:00:00'); for (var d = d0; d <= d1; d = new Date(d.getTime() + 864e5)) { var w = d.getDay(); if (w === 0 || w === 6) continue; rows.push({ student_id: L.student_id, day: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), status: L.kind === 'sick' ? 'sick' : 'excused', by_name: 'Багш (чөлөө)' }); }
             (rows.length ? sb.from('hr_attendance').upsert(rows, { onConflict: 'student_id,day' }) : Promise.resolve({})).then(function (y) { if (fail(y)) return; toast('✓ Зөвшөөрч, ирцэнд чөлөөтэй гэж бичлээ'); showHomeroom(); }); }); };
+        var lwGo = q('#lwGo'); if (lwGo) lwGo.onclick = function () {
+          var sid = q('#lwS').value, kd = q('#lwK').value, f = q('#lwF').value, t = q('#lwT').value, pe = q('#lwP').value, nt = q('#lwN').value.trim();
+          if (!sid) { toast('Сурагчаа сонгоно уу'); return; } if (!f || !t || t < f) { toast('Огноо буруу байна'); return; } if (pe && f !== t) { toast('Цагийг зөвхөн нэг өдөр сонгоно'); return; }
+          lwGo.disabled = true;
+          var rows = [], d0 = new Date(f + 'T00:00:00'), d1 = new Date(t + 'T00:00:00');
+          if (!pe) for (var d = d0; d <= d1; d = new Date(d.getTime() + 864e5)) { var w = d.getDay(); if (w === 0 || w === 6) continue; rows.push({ student_id: sid, day: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), status: kd, by_name: 'Багш (чөлөө)', late_min: null, left_period: null, updated_at: new Date().toISOString() }); }
+          (rows.length ? sb.from('hr_attendance').upsert(rows, { onConflict: 'student_id,day' }) : Promise.resolve({})).then(function (y) {
+            if (fail(y)) { lwGo.disabled = false; return; }
+            var rec = { class_id: hc.id, student_id: sid, day_from: f, day_to: t, reason: nt || 'Багш бичсэн', status: 'ok', reply: 'Багш бичсэн', decided_at: new Date().toISOString(), kind: kd, period_from: pe ? +pe : null, auto: false };
+            sb.from('hr_leaves').insert(rec).then(function (z) {
+              if (z.error && pe) { lwGo.disabled = false; toast('Цагаар бичихэд өгөгдлийн сангийн шинэчлэл хэрэгтэй (leave_requests.sql)'); return; }
+              if (z.error) { delete rec.kind; delete rec.period_from; delete rec.auto; sb.from('hr_leaves').insert(rec).then(function () {}); }
+              toast(rows.length ? '✓ Ирцэд бичлээ' : '✓ Мэдэгдэл бичлээ'); showHomeroom();
+            });
+          });
+        };
+        app.querySelectorAll('[data-lvrev]').forEach(function (b) { b.onclick = function () {
+          if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Тийм, буцаа'; return; }
+          var L = (r[16].data || []).filter(function (l) { return l.id === b.dataset.lvrev; })[0]; if (!L) return; b.disabled = true;
+          sb.from('hr_attendance').delete().eq('student_id', L.student_id).gte('day', L.day_from).lte('day', L.day_to).in('by_name', ['Хүсэлт (сурагч)', 'Хүсэлт (эцэг эх)', 'Багш (чөлөө)']).then(function (y) {
+            if (fail(y)) { b.disabled = false; return; }
+            sb.from('hr_leaves').update({ status: 'no', reply: 'Багш буцаасан', decided_at: new Date().toISOString() }).eq('id', L.id).then(function (x) { if (!fail(x)) { toast('↩ Ирцээс буцаалаа'); showHomeroom(); } });
+          }); }; });
         app.querySelectorAll('[data-lvok]').forEach(function (b) { b.onclick = function () { b.disabled = true; lvDo(b.dataset.lvok, true); }; });
         app.querySelectorAll('[data-lvno]').forEach(function (b) { b.onclick = function () { b.disabled = true; lvDo(b.dataset.lvno, false); }; });
         var mrGo = q('#mrGo'); if (mrGo) mrGo.onclick = function () { mrGo.disabled = true; sb.from('hr_marathon').insert({ class_id: hc.id, title: q('#mrT').value.trim() || 'Шинэ жилийн марафон', start_day: q('#mrS').value, end_day: q('#mrE').value, prize: q('#mrP').value.trim() || null }).then(function (x) { mrGo.disabled = false; if (fail(x)) return; toast('🏆 Марафон эхэллээ'); showHomeroom(); }); };

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E2A5A">
+<title>EduSolveMN · Эцэг эхийн хуудас</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F5F6FA;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1A1F36;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+button{cursor:pointer}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:#1E2A5A;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 16px}
+header .sub{font-size:13px;color:#C9D1F0}header .ttl{font-size:22px;font-weight:700;margin-top:2px}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+.card{background:#fff;border:1px solid #E1E4EE;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:17px}.muted{color:#6B7390;font-size:13.5px;line-height:1.45}
+input,select,textarea{width:100%;border:1px solid #C5CADB;border-radius:10px;padding:0 12px;background:#fff;color:#1A1F36}
+input,select{height:48px}textarea{padding:10px 12px;min-height:84px;resize:vertical}
+label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
+.btn{height:50px;border:0;border-radius:12px;background:#1E2A5A;color:#fff;font-weight:700;width:100%}
+.btn:disabled{opacity:.55}.btn.ghost{background:#fff;color:#1E2A5A;border:1.5px solid #C5CADB}
+.err{color:#B42318;font-size:14px;min-height:0}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.p-green{background:#E3F4EA;color:#1C6B40}.p-amber{background:#FFF1DF;color:#A0560B}.p-red{background:#FDECEA;color:#A12A1E}.p-blue{background:#E8F1FD;color:#2E6FD8}.p-purple{background:#F3E8FD;color:#6B2FA3}
+.big{border-radius:16px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.big b{font-size:24px}.big span{font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips span{background:#F1F3F9;border-radius:10px;padding:6px 10px;font-size:13.5px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{height:48px;border-radius:12px;border:1.5px solid #C5CADB;background:#fff;font-weight:700;color:#1A1F36}.seg button.on{background:#1E2A5A;border-color:#1E2A5A;color:#fff}
+.li{border-top:1px solid #EEF1F7;padding:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;font-size:14.5px}.li:first-child{border-top:0}
+.ann{background:#F7F8FC;border-radius:12px;padding:10px 12px;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph{display:flex;gap:8px;flex-wrap:wrap}.ph .t{position:relative;width:76px;height:76px}.ph img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.ph .t button{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#B42318;color:#fff;font-weight:800}
+.ph .add{width:76px;height:76px;border:2px dashed #B9C0D8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;color:#5B4FD6;cursor:pointer}.ph .add span{font-size:11px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);background:#1A1F36;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:9;max-width:90%}
+.link{background:none;border:0;color:#2747B8;font-weight:600;padding:8px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="sub" id="hSub">EduSolveMN</div><div class="ttl" id="hTtl">👪 Эцэг эхийн хуудас</div></header>
+  <main id="app"></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  var C = window.APP_CONFIG, sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: false } });
+  var app = document.getElementById('app'), token = null, H = null, kind = 'sick', photos = [];
+  try { token = localStorage.getItem('ptok'); } catch (e) {}
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3200); }
+  function fd(s) { return String(s || '').slice(5); }
+  function logout() { try { localStorage.removeItem('ptok'); } catch (e) {} token = null; H = null; photos = []; showLogin(); }
+
+  var CLS = ''; try { CLS = new URLSearchParams(location.search).get('c') || localStorage.getItem('pcls') || ''; if (CLS) localStorage.setItem('pcls', CLS); } catch (e) {}
+  var REL = { mom: 'Ээж', dad: 'Аав', guardian: 'Асран хамгаалагч' };
+
+  function showLogin(msg) {
+    document.getElementById('hTtl').textContent = '👪 Эцэг эхийн хуудас';
+    if (!CLS) { app.innerHTML = '<div class="card"><h2>Линк хэрэгтэй</h2><div class="muted">Ангийн багшийн илгээсэн <b>эцэг эхийн линкээр</b> орно уу. Линкээ алдсан бол багшаасаа дахин авна уу.</div>' + (msg ? '<div class="err">' + esc(msg) + '</div>' : '') + '</div>'; return; }
+    app.innerHTML = '<div class="card"><div class="muted">Ачаалж байна…</div></div>';
+    sb.rpc('parent_class', { p_class: CLS }).then(function (r) {
+      if (r.error || !r.data) { app.innerHTML = '<div class="card"><h2>Холбогдож чадсангүй</h2><div class="muted">Интернэтээ шалгаад дахин оролдоно уу. Бааз шинэчлэгдээгүй байж болно.</div></div>'; return; }
+      if (r.data.error) { app.innerHTML = '<div class="card"><h2>Линк буруу байна</h2><div class="muted">Багшаасаа шинэ линк авна уу.</div></div>'; return; }
+      var D = r.data, rel = 'mom';
+      document.getElementById('hTtl').textContent = '👪 ' + (D.class || 'Анги');
+      app.innerHTML = '<div class="card"><h2>Тавтай морил</h2><div class="muted">' + esc(D.teacher || '') + (D.school ? ' · ' + esc(D.school) : '') + '<br>Хүүхдээ сонгоод, өөрийгөө танилцуулна уу. Багш баталмагц орно.</div>' +
+        '<label>Таны хүүхэд<select id="kid"><option value="">— Сонгох —</option>' + (D.kids || []).map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Та хэн бэ?</label><div class="seg" id="rel">' + ['mom', 'dad', 'guardian'].map(function (k) { return '<button type="button" class="' + (k === rel ? 'on' : '') + '" data-r="' + k + '">' + REL[k] + '</button>'; }).join('') + '</div>' +
+        '<label>Таны нэр<input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Жишээ: Болормаа"></label>' +
+        '<label>Утасны дугаар<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="99112233"></label>' +
+        '<div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="go">Орох</button></div>';
+      document.querySelectorAll('#rel [data-r]').forEach(function (b) { b.onclick = function () { rel = b.dataset.r; document.querySelectorAll('#rel [data-r]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      var go = document.getElementById('go');
+      go.onclick = function () {
+        var er = document.getElementById('er'), kid = document.getElementById('kid').value, nm = document.getElementById('nm').value.trim(), ph = document.getElementById('ph').value.replace(/\D/g, '');
+        if (!kid) { er.textContent = 'Хүүхдээ сонгоно уу.'; return; }
+        if (nm.length < 2) { er.textContent = 'Өөрийн нэрээ бичнэ үү.'; return; }
+        if (ph.length < 8) { er.textContent = 'Утасны дугаараа 8 оронтой бичнэ үү.'; return; }
+        go.disabled = true; er.textContent = '';
+        sb.rpc('parent_register', { p_class: CLS, p_student: kid, p_relation: rel, p_name: nm, p_phone: ph }).then(function (x) {
+          go.disabled = false;
+          if (x.error) { er.textContent = 'Холбогдож чадсангүй. Интернэтээ шалгана уу.'; return; }
+          var e = x.data && x.data.error;
+          if (e) { er.textContent = { busy: 'Одоо хэт олон хүсэлт ирж байна. Түр хүлээгээд дахин оролдоно уу.', many: 'Энэ хүүхдэд хэт олон хүн бүртгүүлсэн байна. Багшдаа хэлээрэй.', input: 'Мэдээллээ шалгана уу.', student: 'Хүүхэд олдсонгүй.', class: 'Линк буруу байна.' }[e] || 'Орж чадсангүй.'; return; }
+          token = x.data.token; try { localStorage.setItem('ptok', token); } catch (z) {} load();
+        });
+      };
+    });
+  }
+
+  function load() {
+    sb.rpc('parent_home', { p_token: token }).then(function (r) {
+      if (r.error) { if (/session/i.test(r.error.message || '')) { logout(); return; } app.innerHTML = '<div class="card"><h2>Ачаалж чадсангүй</h2><div class="muted">Интернэтээ шалгаад дахин оролдоно уу.</div><button class="btn" id="rt">Дахин оролдох</button></div>'; document.getElementById('rt').onclick = load; return; }
+      if (r.data && r.data.pending) { document.getElementById('hTtl').textContent = '👪 ' + (r.data.class || ''); app.innerHTML = '<div class="card"><h2>⏳ Багшийн зөвшөөрлийг хүлээж байна</h2><div class="muted"><b>' + esc(r.data.name) + '</b>-ийн ' + esc((REL[r.data.rel] || '').toLowerCase()) + ' ' + esc(r.data.who) + ', таны хүсэлт багшид очлоо. Баталмагц энэ хуудас автоматаар нээгдэнэ. Хуудсаа хааж дахин орж болно.</div><button class="btn" id="rt">Шалгах</button><button class="btn ghost" id="lo" style="margin-top:8px">Буцах</button></div>'; document.getElementById('rt').onclick = load; document.getElementById('lo').onclick = logout; clearTimeout(window.__pt); window.__pt = setTimeout(function () { if (token && document.getElementById('rt')) load(); }, 20000); return; }
+      if (r.data && r.data.error) { app.innerHTML = '<div class="card"><h2>Энэ анги хараахан холбогдоогүй байна</h2><div class="muted">Ангийн багшдаа хэлээрэй.</div><button class="btn ghost" id="lo">Гарах</button></div>'; document.getElementById('lo').onclick = logout; return; }
+      H = r.data; draw();
+    });
+  }
+
+  var HRV = { late: 'Хоцорсон', seat: 'Суудлаа сольсон', phone: 'Утас', talk: 'Ярьсан, саад', sleep: 'Унтсан', skip: 'Цаг тасалсан', no_notebook: 'Дэвтэргүй', uniform: 'Дүрэмт хувцасгүй', fight: 'Хэрүүл, зодоон', other: 'Бусад' }, HRVI = { late: '⏰', seat: '💺', phone: '📱', talk: '💬', sleep: '😴', skip: '🚪', no_notebook: '📓', uniform: '👔', fight: '⚡', other: '❗' };
+  var ST = { absent: ['🚫 Тасалсан', '#FDECEA', '#A12A1E'], late: ['⏰ Хоцорсон', '#FFF1DF', '#A0560B'], sick: ['🤒 Өвчтэй', '#F3E8FD', '#6B2FA3'], excused: ['📝 Чөлөөтэй', '#E8F1FD', '#2E6FD8'], left: ['🚪 Цагаас гарсан', '#FFF1DF', '#A0560B'] };
+  function today() {
+    var t = H.today, s = t && t.s, box;
+    if (s && ST[s]) box = ST[s]; else if (H.att_taken) box = ['✅ Ирсэн', '#E3F4EA', '#1C6B40']; else box = ['⏳ Ирц хараахан бүртгэгдээгүй', '#F1F3F9', '#6B7390'];
+    return '<div class="big" style="background:' + box[1] + ';color:' + box[2] + '"><span>Өнөөдөр · ' + fd(H.day) + '</span><b>' + box[0] + (s === 'late' && t.late ? ' · ' + t.late + ' мин' : '') + '</b></div>';
+  }
+  function draw() {
+    document.getElementById('hTtl').textContent = '👪 ' + H.name;
+    var m = H.month || {}, mm = [['absent', 'Тасалсан'], ['late', 'Хоцорсон'], ['sick', 'Өвчтэй'], ['excused', 'Чөлөөтэй']].filter(function (x) { return m[x[0]]; });
+    var td = H.day, LK = { sick: '🤒', excused: '📝' };
+    var h = '<div class="card"><div class="muted">' + esc(H.class) + ' анги</div>' + today() +
+      '<div class="chips">' + (mm.length ? mm.map(function (x) { return '<span>' + x[1] + ': <b>' + m[x[0]] + '</b></span>'; }).join('') : '<span>Энэ сар: ирцийн асуудалгүй 👍</span>') + '</div></div>' +
+      '<div class="card"><h2>⚠️ Зөрчил <span class="muted" style="font-weight:400">· сүүлийн 30 хоног</span></h2>' + ((H.viol || []).length ? H.viol.map(function (v) { return '<div class="li"><span>' + (HRVI[v.k] || '❗') + ' <b>' + esc(HRV[v.k] || v.k) + '</b>' + (v.note ? '<div class="muted" style="font-size:12.5px">' + esc(v.note) + '</div>' : '') + '</span><span class="muted" style="white-space:nowrap">' + fd(v.day) + ' · ' + v.p + '-р цаг</span></div>'; }).join('') : '<div class="muted">Зөрчилгүй 👍</div>') + '</div>' +
+      '<div class="card"><h2>📚 Хийгээгүй даалгавар <span class="muted" style="font-weight:400">· сүүлийн 30 хоног</span></h2>' + ((H.hw || []).length ? H.hw.map(function (x) { return '<div class="li"><span>' + esc(x.sub || 'Гэрийн даалгавар') + '</span><span class="muted" style="white-space:nowrap">' + fd(x.day) + ' · ' + x.p + '-р цаг</span></div>'; }).join('') : '<div class="muted">Бүгдийг хийсэн 👍</div>') + '</div>' +
+      '<div class="card"><h2>📣 Ангийн зар</h2>' + ((H.ann || []).length ? H.ann.map(function (a) { return '<div class="ann">' + esc(a.body) + '<div class="muted" style="font-size:12px;margin-top:4px">' + esc(a.by || 'Багш') + ' · ' + fd(String(a.at).slice(0, 10)) + '</div></div>'; }).join('') : '<div class="muted">Сүүлийн 14 хоногт зар алга.</div>') + '</div>' +
+      '<div class="card"><h2>✋ Чөлөө, өвчтэй мэдэгдэх</h2><div class="muted">Илгээмэгц хүүхдийн ирцэд автоматаар бичигдэж, багш харна.</div>' +
+      '<div class="seg" id="kd"><button type="button" data-k="sick" class="' + (kind === 'sick' ? 'on' : '') + '">🤒 Өвчтэй</button><button type="button" data-k="excused" class="' + (kind === 'excused' ? 'on' : '') + '">📝 Чөлөө авах</button></div>' +
+      '<div class="row"><label>Хэзээнээс<input type="date" id="f" value="' + td + '"></label><label>Хүртэл<input type="date" id="t" value="' + td + '"></label></div>' +
+      '<label>Цаг<select id="p"><option value="">Бүтэн өдөр</option>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '">' + n + '-р цагаас эхлэн</option>'; }).join('') + '</select></label>' +
+      '<div class="muted" style="font-size:12px">Цагийг зөвхөн нэг өдөр сонгоно. Цагаар авсан чөлөө ирцэд бичигдэхгүй, багшид мэдэгдэл очно.</div>' +
+      '<div id="act"><div class="muted">📄 Эмнэлгийн акт, тодорхойлолт байвал зургийг нэмнэ (3 хүртэл)</div><div class="ph" id="phs"></div><input type="file" accept="image/*" id="fi" multiple hidden></div>' +
+      '<textarea id="r" maxlength="500" placeholder="Шалтгаан (жишээ: ханиадтай, эмнэлэгт үзүүлэх, гэр бүлийн ажил)"></textarea><div class="err" id="e"></div><button class="btn" id="s">Илгээх</button></div>' +
+      '<div class="card"><h2>Сүүлийн мэдэгдлүүд</h2>' + ((H.leaves || []).length ? H.leaves.map(function (l) { var st = l.st === 'no' ? ['Буцаасан', 'p-red'] : ['✓ Бүртгэгдсэн', 'p-green']; return '<div class="li"><span>' + (LK[l.kind] || '📝') + ' ' + fd(l.from) + (l.to !== l.from ? ' – ' + fd(l.to) : '') + (l.pf ? ' · ' + l.pf + '-р цагаас' : '') + (l.reason ? '<div class="muted" style="font-size:12.5px">' + esc(l.reason) + '</div>' : '') + (l.reply ? '<div class="muted" style="font-size:12.5px">Багш: ' + esc(l.reply) + '</div>' : '') + '</span><span class="pill ' + st[1] + '">' + st[0] + '</span></div>'; }).join('') : '<div class="muted">Одоогоор алга.</div>') + '</div>' +
+      '<button class="link" id="lo">Гарах</button>';
+    app.innerHTML = h; bind();
+  }
+
+  function drawPh() {
+    var box = document.getElementById('phs'); if (!box) return;
+    box.innerHTML = photos.map(function (x, i) { return '<div class="t"><img alt="" src="' + x.url + '"><button type="button" data-x="' + i + '" aria-label="Хасах">✕</button></div>'; }).join('') + (photos.length < 3 ? '<label class="add" for="fi">📷<span>Акт</span></label>' : '');
+    box.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { photos.splice(+b.dataset.x, 1); drawPh(); }; });
+  }
+  function shrink(file) {
+    return new Promise(function (res, rej) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? res(b) : rej(); }, 'image/jpeg', 0.85); }; im.onerror = rej; im.src = u; });
+  }
+  function bind() {
+    document.getElementById('lo').onclick = logout;
+    var kd = document.getElementById('kd');
+    kd.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { kind = b.dataset.k; kd.querySelectorAll('[data-k]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.getElementById('act').style.display = kind === 'sick' ? '' : 'none'; }; });
+    document.getElementById('act').style.display = kind === 'sick' ? '' : 'none';
+    var sync = function () { var one = document.getElementById('f').value === document.getElementById('t').value, p = document.getElementById('p'); p.disabled = !one; if (!one) p.value = ''; };
+    document.getElementById('f').onchange = function () { var t = document.getElementById('t'); if (t.value < this.value) t.value = this.value; sync(); };
+    document.getElementById('t').onchange = sync; sync(); drawPh();
+    document.getElementById('fi').onchange = function () {
+      var inp = this, fs = Array.prototype.slice.call(inp.files || [], 0, 3 - photos.length);
+      fs.reduce(function (pr, f) { return pr.then(function () { return shrink(f).then(function (b) { photos.push({ blob: b, url: URL.createObjectURL(b) }); }); }); }, Promise.resolve()).then(drawPh, function () { toast('Зураг уншиж чадсангүй'); }); inp.value = '';
+    };
+    var s = document.getElementById('s');
+    s.onclick = function () {
+      var f = document.getElementById('f').value, t = document.getElementById('t').value, r = document.getElementById('r').value.trim(), pe = document.getElementById('p').value, er = document.getElementById('e');
+      er.textContent = ''; if (!f || !t || t < f) { er.textContent = 'Огноо буруу байна.'; return; }
+      if (r.length < 2 && !photos.length) { er.textContent = kind === 'sick' ? 'Шалтгаанаа бичих эсвэл актын зураг оруулна уу.' : 'Шалтгаанаа бичнэ үү.'; return; }
+      s.disabled = true; s.textContent = 'Илгээж байна…';
+      var rid = function () { return crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2); };
+      Promise.all(photos.map(function (x) { var path = 'lv/' + H.sid + '/' + rid() + '.jpg'; return sb.storage.from('hr-act').upload(path, x.blob, { contentType: 'image/jpeg' }).then(function (u) { if (u.error) throw u.error; return path; }); }))
+        .then(function (paths) { return sb.rpc('parent_leave', { p_token: token, p_kind: kind, p_from: f, p_to: t, p_from_period: pe ? +pe : null, p_reason: r, p_photos: paths }); })
+        .then(function (x) {
+          if (x.error) { if (/session/i.test(x.error.message || '')) { logout(); return; } throw x.error; }
+          var c = x.data && x.data.error;
+          if (c) { s.disabled = false; s.textContent = 'Илгээх'; er.textContent = { date: 'Огноо буруу (30 хоногоос ихгүй, 7 хоногоос өмнөх биш).', period: 'Цагийг зөвхөн нэг өдөр сонгоно.', reason: 'Шалтгаанаа бичнэ үү.', limit: 'Өнөөдөр хэт олон хүсэлт илгээсэн байна.', photo: 'Зураг 3-аас ихгүй.', class: 'Энэ анги ийм хүсэлт хүлээж авдаггүй.' }[c] || 'Илгээж чадсангүй.'; return; }
+          toast(pe ? '✓ Багшид мэдэгдлээ' : '✓ Ирцэд бүртгэгдлээ'); photos = []; load();
+        }).catch(function (e) { s.disabled = false; s.textContent = 'Илгээх'; er.textContent = 'Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.'; console.error(e); });
+    };
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token && H && document.getElementById('s') && !document.getElementById('r').value) load(); });
+  if (token) load(); else showLogin();
+})();
+</script>
+</body>
+</html>

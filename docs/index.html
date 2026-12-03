@@ -754,18 +754,53 @@ main{padding-bottom:96px!important}
         CK.map(function (x) { return '<div class="hr-li"><span><span class="muted">' + x.day.slice(5) + '</span> 👔 ' + (x.i || []).map(function (i) { return CKN[i] || i; }).join(', ') + '</span></div>'; }).join('') + '</details>' : '') + '</div>';
     // leave
     var td = c.day, LS = { pending: ['Хүлээгдэж байна', 'p-amber'], ok: ['✓ Зөвшөөрсөн', 'p-green'], no: ['Татгалзсан', 'p-red'] };
-    h += '<div class="card"><h2>✋ Чөлөө авах</h2><div class="muted">Багшид хүсэлт очно. Зөвшөөрвөл ирцэнд «чөлөөтэй» гэж бичигдэнэ.</div>' +
+    var LKI = { sick: '🤒', excused: '📝' };
+    h += '<div class="card"><h2>✋ Чөлөө, өвчтэй</h2><div class="muted">Илгээмэгц ирцэд автоматаар бичигдэнэ. Багш харна.</div>' +
+      '<div class="choice" id="lvK"><button type="button" data-lk="sick" class="on2">🤒 Өвчтэй</button><button type="button" data-lk="excused">📝 Чөлөө авах</button></div>' +
       '<div class="row" style="gap:8px"><label class="muted" style="flex:1;font-size:13px">Хэзээнээс<input type="date" id="lvF" value="' + td + '"></label><label class="muted" style="flex:1;font-size:13px">Хэдий хүртэл<input type="date" id="lvT" value="' + td + '"></label></div>' +
-      '<textarea id="lvR" maxlength="500" placeholder="Шалтгаан (жишээ: эмнэлэгт үзүүлэх, гэр бүлийн ажилтай)"></textarea><button class="btn" id="lvS">Хүсэлт илгээх</button>' +
-      (c.leaves || []).map(function (l) { var st = LS[l.st] || LS.pending; return '<div class="hr-li"><span>' + l.from.slice(5) + (l.to !== l.from ? ' – ' + l.to.slice(5) : '') + ' · ' + esc(l.reason) + (l.reply ? '<div class="muted" style="font-size:12px">Багш: ' + esc(l.reply) + '</div>' : '') + '</span><span class="pill ' + st[1] + '">' + st[0] + '</span></div>'; }).join('') + '</div>';
+      '<label class="muted" style="font-size:13px">Цаг<select id="lvP"><option value="">Бүтэн өдөр</option>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '">' + n + '-р цагаас эхлэн</option>'; }).join('') + '</select></label>' +
+      '<div class="muted" id="lvPn" style="font-size:12px">Зөвхөн нэг өдөр сонговол «N-р цагаас» гэж сонгож болно. Цагаар авсан чөлөө ирцэд бичигдэхгүй, багш болон даргад мэдэгдэл болж харагдана.</div>' +
+      '<div id="lvAct"><div class="muted" style="font-size:13px">📄 Эмнэлгийн акт, тодорхойлолт байвал зургийг нэмнэ (3 хүртэл)</div><div class="ac-ph" id="lvPh"></div><input type="file" accept="image/*" id="lvFi" multiple hidden></div>' +
+      '<textarea id="lvR" maxlength="500" placeholder="Шалтгаан (жишээ: ханиадтай, эмнэлэгт үзүүлэх, гэр бүлийн ажилтай)"></textarea><div class="err" id="lvE"></div><button class="btn" id="lvS">Илгээх</button>' +
+      (c.leaves || []).map(function (l) { var st = l.auto ? ['✓ Ирцэд бүртгэгдсэн', 'p-green'] : (LS[l.st] || LS.pending); return '<div class="hr-li"><span>' + (LKI[l.kind] || '📝') + ' ' + l.from.slice(5) + (l.to !== l.from ? ' – ' + l.to.slice(5) : '') + (l.pf ? ' · ' + l.pf + '-р цагаас' : '') + (l.reason ? ' · ' + esc(l.reason) : '') + (l.reply ? '<div class="muted" style="font-size:12px">Багш: ' + esc(l.reply) + '</div>' : '') + '</span><span class="pill ' + st[1] + '">' + st[0] + '</span></div>'; }).join('') + '</div>';
     return h;
   }
   function clsBind() {
     app.querySelectorAll('[data-cld]').forEach(function (b) { b.onclick = function () { clsDay = +b.dataset.cld; var y = window.scrollY; showHome(); window.scrollTo(0, y); }; });
+    var lvKind = 'sick', lvPh = [];
+    var lvK = document.getElementById('lvK');
+    if (lvK) {
+      var lvDraw = function () { var box = document.getElementById('lvPh'); if (!box) return;
+        box.innerHTML = lvPh.map(function (x, i) { return '<div class="ac-t"><img src="' + x.url + '" alt=""><button type="button" data-lvx="' + i + '" aria-label="Хасах">✕</button></div>'; }).join('') +
+          (lvPh.length < 3 ? '<label class="ac-add" for="lvFi">📷<span>Акт</span></label>' : '');
+        box.querySelectorAll('[data-lvx]').forEach(function (b) { b.onclick = function () { lvPh.splice(+b.dataset.lvx, 1); lvDraw(); }; }); };
+      lvDraw();
+      lvK.querySelectorAll('[data-lk]').forEach(function (b) { b.onclick = function () { lvKind = b.dataset.lk; lvK.querySelectorAll('[data-lk]').forEach(function (x) { x.className = x === b ? 'on2' : ''; }); document.getElementById('lvAct').style.display = lvKind === 'sick' ? '' : 'none'; }; });
+      var lvSync = function () { var one = document.getElementById('lvF').value === document.getElementById('lvT').value, sel = document.getElementById('lvP'); sel.disabled = !one; if (!one) sel.value = ''; };
+      document.getElementById('lvF').onchange = function () { var t = document.getElementById('lvT'); if (t.value < this.value) t.value = this.value; lvSync(); };
+      document.getElementById('lvT').onchange = lvSync; lvSync();
+      document.getElementById('lvFi').onchange = function () {
+        var fs = Array.prototype.slice.call(this.files || [], 0, 3 - lvPh.length), inp = this;
+        fs.reduce(function (pr, f) { return pr.then(function () { return shrink(f).then(function (p) { lvPh.push({ blob: p.blob, url: URL.createObjectURL(p.blob) }); }); }); }, Promise.resolve()).then(lvDraw, function () { toast('Зураг уншиж чадсангүй'); }); inp.value = '';
+      };
+    }
     var lv = document.getElementById('lvS'); if (lv) lv.onclick = function () {
-      var f = document.getElementById('lvF').value, t = document.getElementById('lvT').value, r = document.getElementById('lvR').value.trim();
-      if (!r) { toast('Шалтгаанаа бичнэ үү'); return; } if (t < f) { toast('Огноо буруу байна'); return; }
-      lv.disabled = true; sb.rpc('student_leave', { p_token: token, p_from: f, p_to: t, p_reason: r }).then(function (x) { lv.disabled = false; if (x.error || (x.data && x.data.error)) { toast(x.data && x.data.error === 'date' ? 'Огноо буруу (14 хоногоос ихгүй)' : 'Илгээж чадсангүй'); return; } toast('✋ Багшид очлоо'); clsLoad(function () { showHome(); }); });
+      var f = document.getElementById('lvF').value, t = document.getElementById('lvT').value, r = document.getElementById('lvR').value.trim(), pe = document.getElementById('lvP').value, er = document.getElementById('lvE');
+      er.textContent = ''; if (!f || !t || t < f) { er.textContent = 'Огноо буруу байна.'; return; }
+      if (r.length < 2 && !lvPh.length) { er.textContent = lvKind === 'sick' ? 'Шалтгаанаа бичих эсвэл актын зураг оруулна уу.' : 'Шалтгаанаа бичнэ үү.'; return; }
+      lv.disabled = true; lv.textContent = 'Илгээж байна…';
+      var rid = function () { return crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2); };
+      var ups = lvPh.map(function (x) { var path = 'lv/' + home.sid + '/' + rid() + '.jpg'; return sb.storage.from('hr-act').upload(path, x.blob, { contentType: 'image/jpeg' }).then(function (u) { if (u.error) throw u.error; return path; }); });
+      Promise.all(ups).then(function (paths) { return sb.rpc('student_leave_v2', { p_token: token, p_kind: lvKind, p_from: f, p_to: t, p_from_period: pe ? +pe : null, p_reason: r, p_photos: paths }); }).then(function (x) {
+        var msg = x.error && String(x.error.message || ''), missing = x.error && /function|schema cache|PGRST202|does not exist/i.test(msg);
+        if (missing) {   // шинэ SQL ажиллуулаагүй үед хуучин урсгал: багшийн зөвшөөрөл хүлээнэ
+          return sb.rpc('student_leave', { p_token: token, p_from: f, p_to: t, p_reason: (lvKind === 'sick' ? 'Өвчтэй: ' : 'Чөлөө: ') + (r || 'акт') }).then(function (y) { if (y.error || (y.data && y.data.error)) throw y.error || new Error('old'); toast('✋ Багшид очлоо'); lvPh = []; clsLoad(function () { showHome(); }); });
+        }
+        if (x.error) throw x.error;
+        var code = x.data && x.data.error;
+        if (code) { lv.disabled = false; lv.textContent = 'Илгээх'; er.textContent = { date: 'Огноо буруу (14 хоногоос ихгүй, 7 хоногоос өмнөх биш).', period: 'Цагийг зөвхөн нэг өдөр сонгоно.', reason: 'Шалтгаанаа бичнэ үү.', limit: 'Өнөөдөр хэт олон хүсэлт илгээсэн байна.', photo: 'Зураг 3-аас ихгүй.', class: 'Энэ анги ийм хүсэлт хүлээж авдаггүй.' }[code] || 'Илгээж чадсангүй.'; return; }
+        toast(pe ? '✓ Багш, даргад мэдэгдлээ' : '✓ Ирцэд бүртгэгдлээ'); lvPh = []; clsLoad(function () { showHome(); });
+      }).catch(function (e) { lv.disabled = false; lv.textContent = 'Илгээх'; er.textContent = 'Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.'; console.error(e); });
     };
   }
   function hrLeadHtml() {
@@ -775,6 +810,7 @@ main{padding-bottom:96px!important}
     if (hrDutyDone === undefined) hrDutyDone = d.duty ? d.duty.done : null;
     var h = '<div class="card hr-head"><b style="font-size:19px">' + ({ darga: '📋 Ангийн дарга', jijuur: '🧹 Цэвэрлэгээний дарга', uzleg: '🧹 Цэвэрлэгээний дарга', salaa: '👥 ' + (d.salaa || '') + '-р салааны дарга' }[d.role] || 'Дарга') + '</b><span class="muted">' + esc(d['class'] || '') + ' анги · ' + d.day + '</span></div>';
     var can = function (t) { return (d.can || []).indexOf(t) >= 0; };
+    if ((d.lv_up || []).length) { var LV0 = { sick: '🤒', excused: '📝' }; h += '<div class="card" style="border:2px solid #E7DCF7"><h2>📌 Чөлөөтэй, өвчтэй</h2><div class="muted" style="font-size:12.5px">Багш, сурагчийн мэдэгдсэн. Ирцэд өөрөө тэмдэглэгдсэн байгаа.</div>' + d.lv_up.map(function (x) { return '<div class="hr-li"><span>' + (LV0[x.k] || '📝') + ' <b>' + esc(x.n) + '</b> · ' + String(x.f).slice(5) + (x.t !== x.f ? ' – ' + String(x.t).slice(5) : '') + (x.p ? ' · ' + x.p + '-р цагаас' : '') + '</span></div>'; }).join('') + '</div>'; }
     if (!can('ann') && (d.ann || []).length) h += '<div class="card hr-ann"><h2>📣 Зар</h2>' + hrAnnList(d, false) + '</div>';
     if (d.role === 'salaa') {
       if (hrPool) {
