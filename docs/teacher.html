@@ -542,7 +542,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
     var sn = document.getElementById('fbsub');
     if (!sn) { sn = document.createElement('div'); sn.id = 'fbsub'; app.parentNode.insertBefore(sn, app); }
     var show = tab === 'feedback' || tab === 'team' || tab === 'myfb';
-    sn.hidden = !show; if (!show) return;
+    sn.hidden = !show; if (!show) { sn.style.display = 'none'; return; }
     var S = [['feedback', 'Сурагчдаас'], isOwner ? ['team', 'Багш нар'] : ['myfb', 'Багш нар · санал өгөх']];
     sn.className = 'row'; sn.style.cssText = 'gap:6px;max-width:1200px;margin:16px auto -4px;padding:0 24px;box-sizing:border-box;width:100%';
     sn.innerHTML = S.map(function (x) { return '<button class="chip' + (tab === x[0] ? ' on' : '') + '" style="min-height:42px;font-weight:700;padding:0 16px" data-fs2="' + x[0] + '">' + x[1] + '</button>'; }).join('');
