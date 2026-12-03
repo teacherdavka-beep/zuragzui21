@@ -40,7 +40,7 @@ textarea{height:auto;min-height:120px;padding:10px 12px;resize:vertical;width:10
 .pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
 .p-red{background:#FDECEA;color:#A12A1E}.p-green{background:#E3F4EA;color:#1C6B40}.p-blue{background:#EEF1FA;color:#2747B8}.p-amber{background:#FFF3E5;color:#8A4B0B}
 .lbadge{position:absolute;left:6px;top:6px;background:#B42318;color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;pointer-events:none;z-index:1;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.photos .pw{position:relative;flex:0 0 auto;scroll-snap-align:start}.tkb{position:absolute;right:6px;top:6px;background:#2747B8;color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 8px;pointer-events:none;z-index:1}
+.photos .pw{position:relative;flex:0 0 auto;scroll-snap-align:start}.pdel{position:absolute;left:6px;top:6px;z-index:2;min-width:34px;height:34px;border-radius:99px;border:0;background:rgba(192,57,78,.92);color:#fff;font-size:15px;font-weight:700;padding:0 9px;font-family:inherit}.tkb{position:absolute;right:6px;top:6px;background:#2747B8;color:#fff;font-size:12.5px;font-weight:800;border-radius:6px;padding:2px 8px;pointer-events:none;z-index:1}
 .photos{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;min-height:150px}
 .photos img{flex:0 0 auto;width:118px;height:150px;object-fit:cover;border-radius:8px;border:1px solid #C5CADB;cursor:zoom-in;scroll-snap-align:start;background:#E9ECF6}
 .zx{position:fixed;top:14px;right:14px;height:48px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:#1A1F36;font-size:16px;font-weight:700;cursor:pointer;z-index:32;box-shadow:0 4px 14px rgba(0,0,0,.3)}
@@ -1937,8 +1937,25 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           sb.storage.from('submissions').createSignedUrls(JSON.parse(el.dataset.p), 3600).then(function (u) {
             var ok = (u.data || []).filter(function (x) { return x.signedUrl; }), list = ok.map(function (x) { return x.signedUrl; });
             var lt = +el.dataset.late || 0, lab = lt ? lt + ' хоног хоцорсон' : '';
-            el.innerHTML = list.map(function (x, i) { var tk = PTASK[ok[i].path]; return '<span class="pw">' + (lab ? '<span class="lbadge">' + lab + '</span>' : '') + (tk ? '<span class="tkb">Д' + tk + '</span>' : '') + '<img alt="Сурагчийн зураг ' + (i + 1) + '" data-i="' + i + '" src="' + esc(x) + '" loading="lazy"></span>'; }).join('');
+            el.innerHTML = list.map(function (x, i) { var tk = PTASK[ok[i].path]; return '<span class="pw">' + (lab ? '<span class="lbadge">' + lab + '</span>' : '') + (tk ? '<span class="tkb">Д' + tk + '</span>' : '') + '<button type="button" class="pdel" data-pd="' + esc(ok[i].path) + '" aria-label="Энэ зургийг устгах">🗑</button><img alt="Сурагчийн зураг ' + (i + 1) + '" data-i="' + i + '" src="' + esc(x) + '" loading="lazy"></span>'; }).join('');
             el.querySelectorAll('img').forEach(function (im) { im.onclick = function () { gallery(list, +im.dataset.i, lab); }; });
+            el.querySelectorAll('[data-pd]').forEach(function (b) { b.onclick = function () {
+              if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Устгах уу?'; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = '🗑'; } }, 4000); return; }
+              var card = el.closest('[data-id]'), sid = card && card.dataset.id, path = b.dataset.pd; if (!sid) return; b.disabled = true;
+              sb.from('submissions').select('photo_paths,image_hashes,photo_tasks').eq('id', sid).maybeSingle().then(function (r) {
+                var row = r.data; if (!row) { b.disabled = false; toast('Алдаа гарлаа'); return; }
+                var pp = row.photo_paths || [], k = pp.indexOf(path);
+                if (k < 0) { b.disabled = false; return; }
+                if (pp.length < 2) { b.disabled = false; b.dataset.sure = ''; b.textContent = '🗑'; toast('Сүүлийн зургийг устгахгүй. «Дахин хийх» дарж буцаана уу.'); return; }
+                var cut = function (a) { return a && a.length === pp.length ? a.filter(function (_, j) { return j !== k; }) : a; };
+                sb.from('submissions').update({ photo_paths: cut(pp), image_hashes: cut(row.image_hashes), photo_tasks: cut(row.photo_tasks) }).eq('id', sid).then(function (u) {
+                  if (u.error) { b.disabled = false; toast('Устгаж чадсангүй'); return; }
+                  sb.storage.from('submissions').remove([path]).then(function () {});
+                  toast('✓ Зураг устгагдлаа'); var left = cut(pp); el.dataset.p = JSON.stringify(left); var w = b.closest('.pw'); if (w) w.remove();
+                  var cnt = card.querySelector('.muted b'); if (cnt && /зураг/.test(cnt.textContent)) cnt.textContent = left.length + ' зураг';
+                });
+              });
+            }; });
             stripArrows(el);
           });
         });
@@ -3165,7 +3182,7 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
             '<div class="muted">2. Юуг нээх (зураг илгээх нь үргэлж нээлттэй)</div><div class="row"><button class="chip on" id="ot">Дасгал, даалгавар</button><button class="chip on" id="oq">Тест</button><button class="chip' + ((a2.length + g2.length) && a2.concat(g2).every(function (x) { return x.video_hidden; }) ? '' : ' on') + '" id="ov">🎬 Видео харуулах</button></div>' +
             '<div id="tOpt" style="display:flex;flex-direction:column;gap:8px;background:#F4F6FB;border-radius:12px;padding:10px"><div class="muted">Тест хэр удаан нээлттэй байх вэ <span style="font-size:12px">(дараа нь өөрөө хаагдана)</span></div><div class="row" id="twin"><button class="chip" data-tw="180">3 цаг</button><button class="chip on" data-tw="1440">1 өдөр</button><button class="chip" data-tw="4320">3 өдөр</button><button class="chip" data-tw="10080">7 хоног</button><button class="chip" data-tw="0">Хаахгүй</button></div>' +
             '<div class="muted">Сурагч эхлүүлснээс хойш хэдэн минутад хийх вэ</div><div class="row" id="tmin"><button class="chip" data-tm="20">20 мин</button><button class="chip" data-tm="30">30 мин</button><button class="chip on" data-tm="40">40 мин</button><button class="chip" data-tm="60">60 мин</button><button class="chip" data-tm="80">80 мин</button></div></div>' +
-            '<div class="muted">3. Даалгавар илгээх хугацаа</div><div class="row" id="due"><button class="chip" data-d="1">Өнөөдөр</button><button class="chip on" data-d="3">3 хоног</button><button class="chip" data-d="7">1 долоо хоног</button><button class="chip" data-d="14">2 долоо хоног</button><button class="chip" data-d="x">📅 Огноо сонгох</button><button class="chip" data-d="0">Хугацаагүй</button></div><div class="row" style="gap:8px"><input type="date" id="dueX" hidden style="max-width:180px" aria-label="Огноо"><label class="muted" id="dueTl" style="display:flex;align-items:center;gap:6px;font-size:13px">Цаг <input type="time" id="dueT" value="23:59" style="max-width:120px" aria-label="Цаг"></label></div><div class="muted" id="dueTx" style="font-size:12.5px"></div><div class="muted" style="font-size:12px">Хугацаа өнгөрсний дараа илгээвэл "хоцорсон" гэж тэмдэглэгдэнэ.</div>' +
+            '<div class="muted">3. Даалгавар илгээх хугацаа</div><div class="row" id="due"><button class="chip" data-d="1">Өнөөдөр</button><button class="chip on" data-d="3">3 хоног</button><button class="chip" data-d="7">1 долоо хоног</button><button class="chip" data-d="14">2 долоо хоног</button><button class="chip" data-d="x">📅 Огноо сонгох</button><button class="chip" data-d="0">Хугацаагүй</button></div><div class="muted" id="dueWl" hidden>📆 Ангийнхаа хичээлийн өдрөөр (7 хоногоор)</div><div class="row" id="dueW" hidden></div><div class="row" style="gap:8px"><input type="date" id="dueX" hidden style="max-width:180px" aria-label="Огноо"><label class="muted" id="dueTl" style="display:flex;align-items:center;gap:6px;font-size:13px">Цаг <input type="time" id="dueT" value="23:59" style="max-width:120px" aria-label="Цаг"></label></div><div class="muted" id="dueTx" style="font-size:12.5px"></div><div class="muted" style="font-size:12px">Хугацаа өнгөрсний дараа илгээвэл "хоцорсон" гэж тэмдэглэгдэнэ.</div>' +
             '<button class="btn green" id="send">Сонгосон анги руу илгээх</button></div>';
         }
       }
@@ -3309,24 +3326,48 @@ body{--au-c:var(--btn);--au-soft:var(--soft);--au-ring:rgba(40,70,160,.16);--au-
           q('#oq').addEventListener('click', function () { q('#tOpt').style.opacity = q('#oq').classList.contains('on') ? 1 : .45; });
           app.querySelectorAll('[data-tcl]').forEach(function (b) { b.onclick = function () { var k = b.dataset.tcl.split(':'), now = new Date().toISOString();
             (k[0] === 'c' ? sb.from('lesson_access').update({ test_until: now }).eq('lesson_id', L.id).eq('class_id', k[1]) : sb.from('group_access').update({ test_until: now }).eq('lesson_id', L.id).eq('group_id', k[1])).then(function (x) { if (!fail(x)) { toast('Тест хаагдлаа · эхэлсэн сурагчид цагаа дуустал хийнэ'); showLibrary(); } }); }; });
-          var dueAt = function () { var b = app.querySelector('#due .chip.on'), d = b.dataset.d, tv = (q('#dueT').value || '23:59').split(':'), t; if (d === '0') return null; if (d === 'x') { if (!q('#dueX').value) return undefined; t = new Date(q('#dueX').value + 'T00:00:00'); } else { t = new Date(); t.setDate(t.getDate() + +d - 1); } t.setHours(+tv[0], +tv[1], 0, 0); return t; };
-          var dueTx = function () { var b = app.querySelector('#due .chip.on'), d = b.dataset.d, e = q('#dueTx'), x = q('#dueX'); x.hidden = d !== 'x'; q('#dueTl').hidden = d === '0'; if (d === '0') { e.textContent = 'Сурагчдад хугацаа харагдахгүй'; return; } var t = dueAt(); if (!t) { e.textContent = 'Огноогоо сонгоно уу'; return; } e.textContent = '⏰ Сүүлийн хугацаа: ' + ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'][t.getDay()] + ', ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + q('#dueT').value + (t < new Date() ? ' · ⚠️ өнгөрсөн цаг байна' : ''); };
-          app.querySelectorAll('#due .chip').forEach(function (b) { b.onclick = function () { app.querySelectorAll('#due .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); dueTx(); if (b.dataset.d === 'x') { var x = q('#dueX'); if (!x.value) { var t = new Date(); t.setDate(t.getDate() + 5); x.value = t.toISOString().slice(0, 10); } try { x.showPicker(); } catch (e) {} dueTx(); } }; });
+          var SCH = null, normN = function (v) { return String(v || '').toLowerCase().replace(/\s+/g, ''); }, DN = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя'];
+          var selCls = function () { return Array.prototype.map.call(app.querySelectorAll('#pc .chip.on'), function (b) { return b.dataset.pc; }); };
+          var onChip = function () { return app.querySelector('#due .chip.on, #dueW .chip.on'); };
+          var nextLesson = function (cid, wk) { var c = classes.filter(function (k) { return k.id === cid; })[0]; if (!c || !SCH) return null;
+            var days = SCH.filter(function (r) { return normN(r.label) === normN(c.name); }).map(function (r) { return +r.day; }); if (!days.length) return null;
+            var t0 = new Date(), best = null; t0.setHours(0, 0, 0, 0);
+            days.forEach(function (d) { var diff = (d - t0.getDay() + 7) % 7; if (diff === 0) diff = 7; var dd = new Date(t0); dd.setDate(dd.getDate() + diff); if (!best || dd < best) best = dd; });
+            best.setDate(best.getDate() + wk * 7); return best; };
+          var setTime = function (t) { var tv = (q('#dueT').value || '23:59').split(':'); t.setHours(+tv[0], +tv[1], 0, 0); return t; };
+          var dueFor = function (cid, w) { var t = nextLesson(cid, w); if (!t) { t = new Date(); t.setDate(t.getDate() + 7 * (w + 1)); } return setTime(t); };
+          var dueAt = function () { var b = onChip(), d = b.dataset.d, t; if (d === '0') return null; if (d === 'x') { if (!q('#dueX').value) return undefined; t = new Date(q('#dueX').value + 'T00:00:00'); } else if (d[0] === 'w') { var cc = selCls().filter(function (c) { return nextLesson(c, 0); })[0]; if (!cc) return undefined; return dueFor(cc, +d.slice(1)); } else { t = new Date(); t.setDate(t.getDate() + +d - 1); } return setTime(t); };
+          var dueTx = function () { var b = onChip(), d = b.dataset.d, e = q('#dueTx'), x = q('#dueX'); x.hidden = d !== 'x'; q('#dueTl').hidden = d === '0'; if (d === '0') { e.textContent = 'Сурагчдад хугацаа харагдахгүй'; return; }
+            if (d[0] === 'w') { var cs0 = selCls(); if (!cs0.length) { e.textContent = 'Эхлээд анги сонгоно уу'; return; } e.textContent = '⏰ ' + cs0.map(function (c) { var cl = classes.filter(function (k) { return k.id === c; })[0], t = dueFor(c, +d.slice(1)), has = !!nextLesson(c, 0); return (cl ? cl.name : '') + ': ' + DN[t.getDay()] + ' ' + (t.getMonth() + 1) + '/' + t.getDate() + (has ? '' : ' (хуваарьгүй)'); }).join(' · ') + ' ' + q('#dueT').value; return; }
+            var t = dueAt(); if (!t) { e.textContent = 'Огноогоо сонгоно уу'; return; } e.textContent = '⏰ Сүүлийн хугацаа: ' + ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'][t.getDay()] + ', ' + (t.getMonth() + 1) + '/' + t.getDate() + ' ' + q('#dueT').value + (t < new Date() ? ' · ⚠️ өнгөрсөн цаг байна' : ''); };
+          var bindDue = function (b) { b.onclick = function () { app.querySelectorAll('#due .chip, #dueW .chip').forEach(function (x) { x.classList.toggle('on', x === b); }); dueTx(); if (b.dataset.d === 'x') { var x = q('#dueX'); if (!x.value) { var t = new Date(); t.setDate(t.getDate() + 5); x.value = t.toISOString().slice(0, 10); } try { x.showPicker(); } catch (e) {} dueTx(); } }; };
+          var drawW = function () { var box = q('#dueW'), lab = q('#dueWl'), cs0 = selCls(), cur = onChip(), keep = cur && cur.dataset.d, any = !!SCH && cs0.some(function (c) { return nextLesson(c, 0); });
+            box.hidden = lab.hidden = !any;
+            if (!any) { box.innerHTML = ''; if (keep && keep[0] === 'w') { var d3 = app.querySelector('#due .chip[data-d="3"]'); if (d3) d3.classList.add('on'); } return; }
+            box.innerHTML = [0, 1, 2, 3].map(function (w) { var ds = cs0.map(function (c) { var d = nextLesson(c, w); return d ? DN[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() : null; }).filter(Boolean), u = ds.filter(function (v, k) { return ds.indexOf(v) === k; });
+              return '<button type="button" class="chip' + (keep === 'w' + w ? ' on' : '') + '" data-d="w' + w + '">' + ['Дараагийн хичээл', '1 долоо хоногийн дараа', '2 долоо хоногийн дараа', '3 долоо хоногийн дараа'][w] + (u.length === 1 ? ' · ' + u[0] : '') + '</button>'; }).join('');
+            box.querySelectorAll('.chip').forEach(bindDue); dueTx(); };
+          sb.from('teacher_schedule').select('day,label').then(function (r) { SCH = r.data || []; drawW(); });
+          app.querySelectorAll('#pc .chip').forEach(function (b) { b.addEventListener('click', function () { drawW(); dueTx(); }); });
+          if (q('#allg')) q('#allg').addEventListener('click', function () { drawW(); dueTx(); });
+          app.querySelectorAll('#due .chip').forEach(bindDue);
           q('#dueX').onchange = dueTx; q('#dueT').onchange = dueTx; dueTx();
           q('#send').onclick = function () {
             var cs = Array.prototype.map.call(app.querySelectorAll('#pc .chip.on'), function (b) { return b.dataset.pc; });
             var gsel = Array.prototype.map.call(app.querySelectorAll('#pg .chip.on'), function (b) { return b.dataset.pg; });
             if (!cs.length && !gsel.length) { toast('Дор хаяж нэг анги эсвэл бүлэг сонгоно уу'); return; }
-            var dsel = app.querySelector('#due .chip.on').dataset.d;
+            var dsel = onChip().dataset.d;
             if (dsel === 'x' && !q('#dueX').value) { toast('Огноогоо сонгоно уу'); return; }
-            var dueD = dueAt(), dueIso = dueD ? dueD.toISOString() : null;
+            var weekly = dsel[0] === 'w', dueD = weekly ? null : dueAt(), dueIso = dueD ? dueD.toISOString() : null;
+            var dueC = function (cid) { return weekly ? dueFor(cid, +dsel.slice(1)).toISOString() : dueIso; };
+            var gDue = weekly ? (cs.map(dueC).sort()[0] || null) : dueIso;
             var tOpen = q('#oq').classList.contains('on'), tOn = q('#ot').classList.contains('on');
             var tw = +app.querySelector('#twin .chip.on').dataset.tw, tm = +app.querySelector('#tmin .chip.on').dataset.tm;
             var tUntil = tOpen && tw ? new Date(Date.now() + tw * 60000).toISOString() : null;
-            var base = { visible: true, tasks_open: tOn, test_open: tOpen, due_at: dueIso, test_until: tUntil, test_min: tm, video_hidden: !q('#ov').classList.contains('on') };
+            var baseAll = { visible: true, tasks_open: tOn, test_open: tOpen, due_at: dueIso, test_until: tUntil, test_min: tm, video_hidden: !q('#ov').classList.contains('on') }, base = baseAll;
             var jobs = [];
-            cs.forEach(function (c) { if (a2.some(function (x) { return x.class_id === c; })) jobs.push(sb.from('lesson_access').update(base).eq('lesson_id', L.id).eq('class_id', c)); else jobs.push(sb.from('lesson_access').insert(Object.assign({ lesson_id: L.id, class_id: c, opened_at: new Date().toISOString() }, base))); });
-            gsel.forEach(function (g) { if (g2.some(function (x) { return x.group_id === g; })) jobs.push(sb.from('group_access').update(base).eq('lesson_id', L.id).eq('group_id', g)); else jobs.push(sb.from('group_access').insert(Object.assign({ lesson_id: L.id, group_id: g, opened_at: new Date().toISOString() }, base))); });
+            cs.forEach(function (c) { var bc = Object.assign({}, base, { due_at: dueC(c) }); if (a2.some(function (x) { return x.class_id === c; })) jobs.push(sb.from('lesson_access').update(bc).eq('lesson_id', L.id).eq('class_id', c)); else jobs.push(sb.from('lesson_access').insert(Object.assign({ lesson_id: L.id, class_id: c, opened_at: new Date().toISOString() }, bc))); });
+            gsel.forEach(function (g) { var base = Object.assign({}, baseAll, { due_at: gDue }); if (g2.some(function (x) { return x.group_id === g; })) jobs.push(sb.from('group_access').update(base).eq('lesson_id', L.id).eq('group_id', g)); else jobs.push(sb.from('group_access').insert(Object.assign({ lesson_id: L.id, group_id: g, opened_at: new Date().toISOString() }, base))); });
             this.disabled = true;
             Promise.all(jobs).then(function (x) { if (x.some(function (r) { return fail(r); })) { showLibrary(); return; } toast((cs.length + gsel.length) + ' анги/бүлэгт илгээгдлээ' + (tOpen ? ' · тест ' + tm + ' мин' : '')); libPanel = null; showLibrary(); });
           };

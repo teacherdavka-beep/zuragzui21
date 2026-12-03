@@ -1374,7 +1374,7 @@ main{padding-bottom:96px!important}
     function addFiles(list) {
       var all = Array.prototype.slice.call(list || []), fs = all.slice(0, MAX - photos.length);
       if (all.length > fs.length) full();
-      fs.reduce(function (pr, f) { return pr.then(function () { return shrink(f).then(function (p) { p.task = photos.length + 1; photos.push(p); drawPh(); }); }); }, Promise.resolve())
+      fs.reduce(function (pr, f) { return pr.then(function () { return shrink(f).then(function (p) { p.task = (extra ? myPhotos(t).length : 0) + photos.length + 1; photos.push(p); drawPh(); }); }); }, Promise.resolve())
         .catch(function () { toast('Зураг уншиж чадсангүй'); }).then(dupCheck);
     }
     cam.onchange = function () { addFiles(cam.files); cam.value = ''; };

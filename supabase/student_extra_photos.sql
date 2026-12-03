@@ -11,7 +11,7 @@ create or replace function public.student_add_photos(
   p_token text, p_lesson uuid, p_paths text[], p_hashes text[], p_tasks integer[]
 ) returns json language plpgsql security definer set search_path to 'public' as $$
 declare
-  v_s students; v_ex submissions; v_max int; v_n int; v_add int; v_dup uuid;
+  v_s students; v_ex submissions; v_max int; v_n int; v_add int; v_dup uuid; v_reason text;
 begin
   v_s := _student_from_token(p_token);
   if not exists (select 1 from _student_access(v_s.id, v_s.class_id) where lesson_id = p_lesson and visible) then
@@ -37,6 +37,11 @@ begin
    where sb.lesson_id = p_lesson and sb.student_id <> v_s.id and sb.image_hashes && p_hashes limit 1;
   if v_dup is not null then
     update submissions set status = 'review', reason = 'dup' where id = v_dup and status = 'auto';
+    v_reason := 'dup';
+  elsif v_ex.status = 'review' and v_ex.reason is not null then
+    v_reason := v_ex.reason;   -- батлаагүй байхад нэмбэл өмнөх шалтгаан (dup, late, flagged ...) хэвээр үлдэнэ
+  else
+    v_reason := 'extra';
   end if;
 
   update submissions set
@@ -45,9 +50,7 @@ begin
     photo_tasks  = case when photo_tasks is null and p_tasks is null then null
                         else coalesce(photo_tasks, array_fill(null::int, array[v_n]))
                           || coalesce(p_tasks, array_fill(null::int, array[v_add])) end,
-    status = 'review',
-    reason = case when v_dup is not null then 'dup' else 'extra' end,
-    reviewed_at = null
+    status = 'review', reason = v_reason, reviewed_at = null
   where id = v_ex.id;
 
   return json_build_object('id', v_ex.id, 'status', 'review', 'added', v_add, 'total', v_n + v_add);
