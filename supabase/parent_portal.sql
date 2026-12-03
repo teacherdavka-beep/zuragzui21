@@ -49,6 +49,64 @@ create policy parent_cfg_teacher on public.parent_cfg for all to authenticated
   using (exists (select 1 from classes c where c.id = parent_cfg.class_id and c.teacher_id = (select auth.uid())))
   with check (exists (select 1 from classes c where c.id = parent_cfg.class_id and c.teacher_id = (select auth.uid())));
 
+-- ---- Багшаас зар/судалгаа, эцэг эхээс захиа/санал, эцэг эхийн зөвлөл ----
+create table if not exists public.parent_posts (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null references public.classes(id) on delete cascade,
+  kind text not null default 'news' check (kind in ('news', 'survey')),
+  title text not null check (char_length(title) between 1 and 120),
+  body text not null default '' check (char_length(body) <= 2000),
+  url text check (url is null or url ~* '^https?://'),
+  image_url text check (image_url is null or image_url ~* '^https://'),
+  created_at timestamptz not null default now()
+);
+-- (хүснэгт өмнө үүссэн бол)
+alter table public.parent_posts add column if not exists image_url text check (image_url is null or image_url ~* '^https://');
+create index if not exists parent_posts_idx on public.parent_posts (class_id, created_at desc);
+
+create table if not exists public.parent_msgs (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null references public.classes(id) on delete cascade,
+  link_token text references public.parent_links(token) on delete set null,
+  student_id uuid references public.students(id) on delete cascade,
+  who text not null,
+  phone text,
+  kind text not null default 'msg' check (kind in ('msg', 'idea')),
+  body text not null check (char_length(body) between 2 and 1500),
+  reply text check (reply is null or char_length(reply) <= 1500),
+  replied_at timestamptz,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists parent_msgs_idx on public.parent_msgs (class_id, created_at desc);
+
+create table if not exists public.parent_council (
+  id uuid primary key default gen_random_uuid(),
+  class_id uuid not null references public.classes(id) on delete cascade,
+  link_token text not null references public.parent_links(token) on delete cascade,
+  role text not null check (char_length(role) between 1 and 60),
+  duty text not null default '' check (char_length(duty) <= 300),
+  due date,
+  created_at timestamptz not null default now()
+);
+create index if not exists parent_council_idx on public.parent_council (class_id);
+
+alter table public.parent_posts enable row level security;
+alter table public.parent_msgs enable row level security;
+alter table public.parent_council enable row level security;
+drop policy if exists parent_posts_teacher on public.parent_posts;
+create policy parent_posts_teacher on public.parent_posts for all to authenticated
+  using (exists (select 1 from classes c where c.id = parent_posts.class_id and c.teacher_id = (select auth.uid())))
+  with check (exists (select 1 from classes c where c.id = parent_posts.class_id and c.teacher_id = (select auth.uid())));
+drop policy if exists parent_msgs_teacher on public.parent_msgs;
+create policy parent_msgs_teacher on public.parent_msgs for all to authenticated
+  using (exists (select 1 from classes c where c.id = parent_msgs.class_id and c.teacher_id = (select auth.uid())))
+  with check (exists (select 1 from classes c where c.id = parent_msgs.class_id and c.teacher_id = (select auth.uid())));
+drop policy if exists parent_council_teacher on public.parent_council;
+create policy parent_council_teacher on public.parent_council for all to authenticated
+  using (exists (select 1 from classes c where c.id = parent_council.class_id and c.teacher_id = (select auth.uid())))
+  with check (exists (select 1 from classes c where c.id = parent_council.class_id and c.teacher_id = (select auth.uid())));
+
 create or replace function public._parent_link(p_token text) returns parent_links
 language plpgsql security definer set search_path to 'public' as $$
 declare v_l parent_links;
@@ -139,6 +197,12 @@ begin
   return json_build_object(
     'name', v_s.name, 'sid', v_s.id, 'class', (select name from classes where id = v_s.class_id), 'day', v_d,
     'rel', v_l.relation, 'who', v_l.name,
+    'posts', coalesce((select json_agg(json_build_object('kind', p.kind, 'title', p.title, 'body', p.body, 'url', p.url, 'img', p.image_url, 'at', p.created_at) order by p.created_at desc)
+              from (select * from parent_posts where class_id = v_s.class_id order by created_at desc limit 20) p), '[]'::json),
+    'council', coalesce((select json_agg(json_build_object('role', c.role, 'duty', c.duty, 'due', c.due, 'rel', l2.relation, 'name', l2.name, 'mine', c.link_token = p_token) order by c.created_at)
+              from parent_council c join parent_links l2 on l2.token = c.link_token where c.class_id = v_s.class_id), '[]'::json),
+    'msgs', coalesce((select json_agg(json_build_object('kind', m.kind, 'body', m.body, 'reply', m.reply, 'at', m.created_at) order by m.created_at desc)
+              from (select * from parent_msgs where link_token = p_token order by created_at desc limit 10) m), '[]'::json),
     'att_taken', exists (select 1 from hr_att_log where class_id = v_s.class_id and day = v_d),
     'today', (select json_build_object('s', a.status, 'late', a.late_min, 'by', a.by_name) from hr_attendance a where a.student_id = v_s.id and a.day = v_d),
     'month', coalesce((select json_object_agg(x.status, x.n) from (select status, count(*) n from hr_attendance where student_id = v_s.id and day >= date_trunc('month', v_d)::date group by status) x), '{}'::json),
@@ -191,9 +255,26 @@ begin
   return json_build_object('ok', true);
 end $$;
 
-grant execute on function public.parent_class(text), public.parent_register(text, uuid, text, text, text),
-  public.parent_home(text), public.parent_leave(text, text, date, date, integer, text, text[]) to anon, authenticated;
+create or replace function public.parent_send(p_token text, p_kind text, p_body text) returns json
+language plpgsql security definer set search_path to 'public' as $$
+declare v_l parent_links; v_s students; v_b text := btrim(coalesce(p_body, ''));
+begin
+  v_l := _parent_link(p_token);
+  v_s := _parent_student(p_token);
+  if p_kind not in ('msg', 'idea') then return json_build_object('error', 'kind'); end if;
+  if char_length(v_b) < 2 or char_length(v_b) > 1500 then return json_build_object('error', 'body'); end if;
+  if (select count(*) from parent_msgs where link_token = p_token and created_at > now() - interval '1 day') >= 10 then
+    return json_build_object('error', 'limit'); end if;
+  insert into parent_msgs(class_id, link_token, student_id, who, phone, kind, body)
+  values (v_s.class_id, p_token, v_s.id,
+    case v_l.relation when 'mom' then 'Ээж' when 'dad' then 'Аав' when 'grandpa' then 'Өвөө' when 'grandma' then 'Эмээ' when 'brother' then 'Ах' when 'sister' then 'Эгч' else 'Бусад' end || ' ' || v_l.name,
+    v_l.phone, p_kind, v_b);
+  return json_build_object('ok', true);
+end $$;
 
--- БУЦААХ: drop function parent_leave(text,text,date,date,integer,text,text[]), parent_home(text),
+grant execute on function public.parent_class(text), public.parent_register(text, uuid, text, text, text),
+  public.parent_home(text), public.parent_send(text, text, text), public.parent_leave(text, text, date, date, integer, text, text[]) to anon, authenticated;
+
+-- БУЦААХ: drop function parent_send(text,text,text), parent_leave(text,text,date,date,integer,text,text[]), parent_home(text),
 --           parent_register(text,uuid,text,text,text), parent_class(text), _parent_student(text), _parent_link(text);
---         drop table parent_cfg, parent_links;
+--         drop table parent_council, parent_msgs, parent_posts, parent_cfg, parent_links;

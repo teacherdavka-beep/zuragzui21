@@ -57,6 +57,8 @@ label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
   function logout() { try { localStorage.removeItem('ptok'); } catch (e) {} token = null; H = null; photos = []; showLogin(); }
 
   var CLS = ''; try { CLS = new URLSearchParams(location.search).get('c') || localStorage.getItem('pcls') || ''; if (CLS) localStorage.setItem('pcls', CLS); } catch (e) {}
+  var RELP = { mom: 'Ээж', dad: 'Аав', grandpa: 'Өвөө', grandma: 'Эмээ', brother: 'Ах', sister: 'Эгч', other: 'Бусад' };
+  var mkind = 'msg';
   var REL = { mom: 'Ээж', dad: 'Аав', grandpa: 'Өвөө', grandma: 'Эмээ', brother: 'Ах', sister: 'Эгч', other: 'Бусад' };
 
   function showLogin(msg) {
@@ -118,6 +120,11 @@ label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
       '<div class="card"><h2>⚠️ Зөрчил <span class="muted" style="font-weight:400">· сүүлийн 30 хоног</span></h2>' + ((H.viol || []).length ? H.viol.map(function (v) { return '<div class="li"><span>' + (HRVI[v.k] || '❗') + ' <b>' + esc(HRV[v.k] || v.k) + '</b>' + (v.note ? '<div class="muted" style="font-size:12.5px">' + esc(v.note) + '</div>' : '') + '</span><span class="muted" style="white-space:nowrap">' + fd(v.day) + ' · ' + v.p + '-р цаг</span></div>'; }).join('') : '<div class="muted">Зөрчилгүй 👍</div>') + '</div>' +
       '<div class="card"><h2>📚 Хийгээгүй даалгавар <span class="muted" style="font-weight:400">· сүүлийн 30 хоног</span></h2>' + ((H.hw || []).length ? H.hw.map(function (x) { return '<div class="li"><span>' + esc(x.sub || 'Гэрийн даалгавар') + '</span><span class="muted" style="white-space:nowrap">' + fd(x.day) + ' · ' + x.p + '-р цаг</span></div>'; }).join('') : '<div class="muted">Бүгдийг хийсэн 👍</div>') + '</div>' +
       '<div class="card"><h2>📣 Ангийн зар</h2>' + ((H.ann || []).length ? H.ann.map(function (a) { return '<div class="ann">' + esc(a.body) + '<div class="muted" style="font-size:12px;margin-top:4px">' + esc(a.by || 'Багш') + ' · ' + fd(String(a.at).slice(0, 10)) + '</div></div>'; }).join('') : '<div class="muted">Сүүлийн 14 хоногт зар алга.</div>') + '</div>' +
+      (((H.posts || []).length) ? '<div class="card"><h2>📢 Багшаас</h2>' + H.posts.map(function (a) { var u = /^https?:\/\//i.test(a.url || '') ? a.url : ''; return '<div class="ann"><b>' + (a.kind === 'survey' ? '📝 ' : '') + esc(a.title) + '</b>' + (a.body ? '<div>' + esc(a.body) + '</div>' : '') + (/^https:\/\//i.test(a.img || '') ? '<a target="_blank" rel="noopener noreferrer" href="' + esc(a.img) + '"><img alt="" loading="lazy" src="' + esc(a.img) + '" style="width:100%;border-radius:10px;margin-top:8px;display:block"></a>' : '') + (u ? '<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px;height:44px" target="_blank" rel="noopener noreferrer" href="' + esc(u) + '">' + (a.kind === 'survey' ? 'Судалгаа бөглөх' : 'Нээх') + '</a>' : '') + '<div class="muted" style="font-size:12px;margin-top:4px">' + fd(String(a.at).slice(0, 10)) + '</div></div>'; }).join('') + '</div>' : '') +
+      (((H.council || []).length) ? '<div class="card"><h2>🤝 Эцэг эхийн зөвлөл</h2>' + H.council.map(function (c) { return '<div class="li"><span><b>' + esc(c.role) + '</b>' + (c.mine ? ' <span class="pill p-green">Таны үүрэг</span>' : '') + '<div class="muted" style="font-size:13px">' + esc(RELP[c.rel] || '') + ' ' + esc(c.name) + (c.duty ? ' · ' + esc(c.duty) : '') + '</div></span>' + (c.due ? '<span class="muted" style="white-space:nowrap">' + fd(c.due) + '</span>' : '') + '</div>'; }).join('') + '</div>' : '') +
+      '<div class="card"><h2>✉️ Багшид бичих</h2><div class="seg" id="mk"><button type="button" data-m="msg" class="on">✉️ Захиа</button><button type="button" data-m="idea">💡 Санал, хүсэлт</button></div>' +
+      '<textarea id="mb" maxlength="1500" placeholder="Багшид хэлэх зүйлээ бичнэ үү"></textarea><div class="err" id="me"></div><button class="btn" id="ms">Илгээх</button>' +
+      ((H.msgs || []).length ? H.msgs.map(function (m) { return '<div class="ann">' + (m.kind === 'idea' ? '💡 ' : '✉️ ') + esc(m.body) + '<div class="muted" style="font-size:12px;margin-top:4px">' + fd(String(m.at).slice(0, 10)) + '</div>' + (m.reply ? '<div style="margin-top:6px;padding:8px;background:#E8F1FD;border-radius:10px"><b>Багш:</b> ' + esc(m.reply) + '</div>' : '<div class="muted" style="font-size:12px">Хариу хүлээж байна</div>') + '</div>'; }).join('') : '') + '</div>' +
       '<div class="card"><h2>✋ Чөлөө, өвчтэй мэдэгдэх</h2><div class="muted">Илгээмэгц хүүхдийн ирцэд автоматаар бичигдэж, багш харна.</div>' +
       '<div class="seg" id="kd"><button type="button" data-k="sick" class="' + (kind === 'sick' ? 'on' : '') + '">🤒 Өвчтэй</button><button type="button" data-k="excused" class="' + (kind === 'excused' ? 'on' : '') + '">📝 Чөлөө авах</button></div>' +
       '<div class="row"><label>Хэзээнээс<input type="date" id="f" value="' + td + '"></label><label>Хүртэл<input type="date" id="t" value="' + td + '"></label></div>' +
@@ -139,6 +146,19 @@ label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
     return new Promise(function (res, rej) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? res(b) : rej(); }, 'image/jpeg', 0.85); }; im.onerror = rej; im.src = u; });
   }
   function bind() {
+    var mk = document.getElementById('mk');
+    if (mk) mk.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { mkind = b.dataset.m; mk.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    var ms = document.getElementById('ms');
+    if (ms) ms.onclick = function () {
+      var b = document.getElementById('mb').value.trim(), er = document.getElementById('me');
+      if (b.length < 2) { er.textContent = 'Юу бичихээ оруулна уу.'; return; }
+      ms.disabled = true; er.textContent = '';
+      sb.rpc('parent_send', { p_token: token, p_kind: mkind, p_body: b }).then(function (x) {
+        ms.disabled = false;
+        if (x.error || (x.data && x.data.error)) { er.textContent = x.data && x.data.error === 'limit' ? 'Өнөөдөр хэт олон илгээсэн байна.' : 'Илгээж чадсангүй. Дахин оролдоно уу.'; return; }
+        toast('✓ Багшид илгээгдлээ'); load();
+      });
+    };
     document.getElementById('lo').onclick = logout;
     var kd = document.getElementById('kd');
     kd.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { kind = b.dataset.k; kd.querySelectorAll('[data-k]').forEach(function (x) { x.classList.toggle('on', x === b); }); document.getElementById('act').style.display = kind === 'sick' ? '' : 'none'; }; });
@@ -167,7 +187,7 @@ label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
         }).catch(function (e) { s.disabled = false; s.textContent = 'Илгээх'; er.textContent = 'Илгээж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.'; console.error(e); });
     };
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && token && H && document.getElementById('s') && !document.getElementById('r').value) load(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && token && H && document.getElementById('s') && !document.getElementById('r').value && !document.getElementById('mb').value) load(); });
   if (token) load(); else showLogin();
 })();
 </script>
