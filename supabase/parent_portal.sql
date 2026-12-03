@@ -1,28 +1,30 @@
 -- =====================================================================
 -- ЭЦЭГ ЭХИЙН ХУУДАС (parent.html): багшийн өгсөн ангийн линкээр орж, хүүхдээ сонгоод,
--- хэн болохоо (ээж/аав/асран хамгаалагч) + нэр, утсаа бичнэ. Багш нэг товчоор батална.
--- Батлагдсаны дараа өнөөдрийн ирц, зар, зөрчил, хийгээгүй даалгавар харж, чөлөө/өвчтэй мэдэгдэнэ.
+-- хэн болохоо (ээж, аав, өвөө, эмээ, ах, эгч …) + нэр, утсаа бичээд ШУУД орно (Padlet шиг).
+-- Хүсвэл багш «батлалт шаардах»-ыг асааж болно. Орсны дараа өнөөдрийн ирц, зар, зөрчил, хийгээгүй даалгавар харж, чөлөө/өвчтэй мэдэгдэнэ.
 --
 -- ЭХЛЭЭД leave_requests.sql (1-р хэсэг)-ийг ажиллуулсан байх ёстой.
 -- Supabase → SQL Editor дээр бүхэлд нь ажиллуулна. Одоо байгаа функцийг өөрчлөхгүй, зөвхөн шинэ зүйл нэмнэ.
 --
--- Аюулгүй байдал:
---   * Нэрээ бичээд шууд орох бол линк олсон хэн ч хүүхдийн ирц, зөрчлийг харах тул ЭХЛЭЭД БАГШ БАТЛАНА.
---   * Автоматаар батлах сонголт (parent_cfg.auto): бичсэн утас нь багшийн бүртгэсэн аав/ээжийн дугаартай
---     таарвал шууд орно, таарахгүй бол багшийн батлалт хүлээнэ.
---   * Нэг ангид нэг цагт 40-өөс олон бүртгэлийн хүсэлт хүлээж авахгүй (спамаас хамгаална).
---   * Дүн, оноо харуулахгүй.
+-- Анхаар: линк олсон хэн ч орж чадна. Багш жагсаалтаас хэнийг ч хасаж, эсвэл батлалтыг асааж болно.
+--   Нэг ангид цагт 40-өөс олон бүртгэл, нэг хүүхэд дээр 6-аас олон бүртгэл хүлээж авахгүй. Дүн харуулахгүй.
 -- =====================================================================
+
+-- Ээж, ааваас бусад хүмүүсийн дугаар утасны хэсэгт хадгалагдана
+alter table public.hr_contacts
+  add column if not exists grandpa text, add column if not exists grandma text,
+  add column if not exists brother text, add column if not exists sister text, add column if not exists other text;
 
 create table if not exists public.parent_links (
   token text primary key,
   student_id uuid not null references public.students(id) on delete cascade,
   class_id uuid not null references public.classes(id) on delete cascade,
-  relation text not null check (relation in ('mom', 'dad', 'guardian')),
+  relation text not null check (relation in ('mom', 'dad', 'grandpa', 'grandma', 'brother', 'sister', 'other')),
   name text not null check (char_length(name) between 2 and 60),
   phone text not null check (phone ~ '^\d{8}$'),
   status text not null default 'pending' check (status in ('pending', 'ok', 'blocked')),
   auto boolean not null default false,
+  verified boolean not null default false,   -- бичсэн дугаар багшийн бүртгэсэн аав/ээжийн дугаартай таарсан
   created_at timestamptz not null default now(),
   decided_at timestamptz
 );
@@ -31,7 +33,7 @@ create index if not exists parent_links_student_idx on public.parent_links (stud
 
 create table if not exists public.parent_cfg (
   class_id uuid primary key references public.classes(id) on delete cascade,
-  auto boolean not null default false
+  approve boolean not null default false   -- true бол багш батлах шаардлагатай
 );
 
 alter table public.parent_links enable row level security;
@@ -91,10 +93,10 @@ declare
   v_cid uuid := _class_from_link(p_class); v_s students;
   v_phone text := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 8);
   v_name text := btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g'));
-  v_auto boolean := false; v_match boolean := false; v_tok text; v_st text; c hr_contacts;
+  v_need boolean := false; v_tok text; v_st text; v_ver boolean := false;
 begin
   if v_cid is null then return json_build_object('error', 'class'); end if;
-  if p_relation not in ('mom', 'dad', 'guardian') then return json_build_object('error', 'input'); end if;
+  if p_relation not in ('mom', 'dad', 'grandpa', 'grandma', 'brother', 'sister', 'other') then return json_build_object('error', 'input'); end if;
   if char_length(v_name) < 2 or char_length(v_name) > 60 or v_phone !~ '^\d{8}$' then
     return json_build_object('error', 'input'); end if;
   select * into v_s from students where id = p_student and class_id = v_cid and active;
@@ -104,17 +106,21 @@ begin
   if (select count(*) from parent_links where student_id = v_s.id and status <> 'blocked') >= 6 then
     return json_build_object('error', 'many'); end if;
 
-  select coalesce(auto, false) into v_auto from parent_cfg where class_id = v_cid;
-  select * into c from hr_contacts where student_id = v_s.id;
-  if found then
-    v_match := v_phone in (right(regexp_replace(coalesce(c.father, ''), '\D', '', 'g'), 8),
-                           right(regexp_replace(coalesce(c.mother, ''), '\D', '', 'g'), 8));
-  end if;
-  v_st := case when coalesce(v_auto, false) and v_match then 'ok' else 'pending' end;
+  select coalesce(approve, false) into v_need from parent_cfg where class_id = v_cid;
+  select coalesce(v_phone in (right(regexp_replace(coalesce(c.father, ''), '\D', '', 'g'), 8),
+                              right(regexp_replace(coalesce(c.mother, ''), '\D', '', 'g'), 8),
+                              right(regexp_replace(coalesce(c.grandpa, ''), '\D', '', 'g'), 8),
+                              right(regexp_replace(coalesce(c.grandma, ''), '\D', '', 'g'), 8),
+                              right(regexp_replace(coalesce(c.brother, ''), '\D', '', 'g'), 8),
+                              right(regexp_replace(coalesce(c.sister, ''), '\D', '', 'g'), 8),
+                              right(regexp_replace(coalesce(c.other, ''), '\D', '', 'g'), 8)), false)
+    into v_ver from hr_contacts c where c.student_id = v_s.id;
+  v_ver := coalesce(v_ver, false);
+  v_st := case when coalesce(v_need, false) then 'pending' else 'ok' end;
 
   v_tok := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
-  insert into parent_links(token, student_id, class_id, relation, name, phone, status, auto, decided_at)
-  values (v_tok, v_s.id, v_cid, p_relation, v_name, v_phone, v_st, v_st = 'ok', case when v_st = 'ok' then now() end);
+  insert into parent_links(token, student_id, class_id, relation, name, phone, status, auto, verified, decided_at)
+  values (v_tok, v_s.id, v_cid, p_relation, v_name, v_phone, v_st, v_st = 'ok', v_ver, case when v_st = 'ok' then now() end);
   return json_build_object('ok', true, 'token', v_tok, 'status', v_st);
 end $$;
 
@@ -154,7 +160,7 @@ declare v_l parent_links; v_s students; v_today date := _hr_today(); d date; v_p
 begin
   v_l := _parent_link(p_token);
   v_s := _parent_student(p_token);
-  v_by := 'Хүсэлт (' || case v_l.relation when 'mom' then 'ээж' when 'dad' then 'аав' else 'асран хамгаалагч' end || ' ' || v_l.name || ')';
+  v_by := 'Хүсэлт (' || case v_l.relation when 'mom' then 'ээж' when 'dad' then 'аав' when 'grandpa' then 'өвөө' when 'grandma' then 'эмээ' when 'brother' then 'ах' when 'sister' then 'эгч' else 'асран хамгаалагч' end || ' ' || v_l.name || ')';
   if not _hr_is_homeroom(v_s.class_id) then return json_build_object('error', 'class'); end if;
   if p_kind not in ('sick', 'excused') then return json_build_object('error', 'kind'); end if;
   if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 30 or p_from < v_today - 7 then

@@ -57,7 +57,7 @@ label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
   function logout() { try { localStorage.removeItem('ptok'); } catch (e) {} token = null; H = null; photos = []; showLogin(); }
 
   var CLS = ''; try { CLS = new URLSearchParams(location.search).get('c') || localStorage.getItem('pcls') || ''; if (CLS) localStorage.setItem('pcls', CLS); } catch (e) {}
-  var REL = { mom: 'Ээж', dad: 'Аав', guardian: 'Асран хамгаалагч' };
+  var REL = { mom: 'Ээж', dad: 'Аав', grandpa: 'Өвөө', grandma: 'Эмээ', brother: 'Ах', sister: 'Эгч', other: 'Бусад' };
 
   function showLogin(msg) {
     document.getElementById('hTtl').textContent = '👪 Эцэг эхийн хуудас';
@@ -70,7 +70,7 @@ label{font-size:13px;color:#6B7390;display:flex;flex-direction:column;gap:4px}
       document.getElementById('hTtl').textContent = '👪 ' + (D.class || 'Анги');
       app.innerHTML = '<div class="card"><h2>Тавтай морил</h2><div class="muted">' + esc(D.teacher || '') + (D.school ? ' · ' + esc(D.school) : '') + '<br>Хүүхдээ сонгоод, өөрийгөө танилцуулна уу. Багш баталмагц орно.</div>' +
         '<label>Таны хүүхэд<select id="kid"><option value="">— Сонгох —</option>' + (D.kids || []).map(function (k) { return '<option value="' + k.id + '">' + esc(k.name) + '</option>'; }).join('') + '</select></label>' +
-        '<label>Та хэн бэ?</label><div class="seg" id="rel">' + ['mom', 'dad', 'guardian'].map(function (k) { return '<button type="button" class="' + (k === rel ? 'on' : '') + '" data-r="' + k + '">' + REL[k] + '</button>'; }).join('') + '</div>' +
+        '<label>Та хэн бэ?</label><div class="seg" id="rel">' + ['mom', 'dad', 'grandpa', 'grandma', 'brother', 'sister', 'other'].map(function (k) { return '<button type="button" class="' + (k === rel ? 'on' : '') + '" data-r="' + k + '">' + REL[k] + '</button>'; }).join('') + '</div>' +
         '<label>Таны нэр<input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Жишээ: Болормаа"></label>' +
         '<label>Утасны дугаар<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="99112233"></label>' +
         '<div class="err" id="er">' + esc(msg || '') + '</div><button class="btn" id="go">Орох</button></div>';
